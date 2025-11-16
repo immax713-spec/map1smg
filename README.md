@@ -1,0 +1,2 @@
+# map1smg
+newmap
