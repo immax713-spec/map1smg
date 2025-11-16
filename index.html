@@ -1,0 +1,3383 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Карта объектов - АНО "СМГ"</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#8B0000">
+    
+    <script src="https://api-maps.yandex.ru/2.1/?lang=ru_RU&apikey=52007aca-39bd-4a9c-87ef-4d9b730aeb71" type="text/javascript"></script>
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; height: 100vh; overflow: hidden; background: #f0f2f5; }
+
+        /* 🔥 СТИЛИ ЛОГИНА */
+        .login-overlay { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(0,0,0,0.8); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            z-index: 10000; 
+            padding: 20px;
+        }
+        .login-container { 
+            background: white; 
+            padding: 25px; 
+            border-radius: 15px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3); 
+            width: 100%; 
+            max-width: 400px; 
+        }
+        .login-header { text-align: center; margin-bottom: 20px; }
+        .login-header h2 { color: #8B0000; margin-bottom: 10px; font-size: 1.5rem; }
+        .login-header p { font-size: 0.9rem; }
+        .login-form { display: flex; flex-direction: column; gap: 15px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { margin-bottom: 5px; font-weight: bold; color: #333; font-size: 0.9rem; }
+        .form-group select, .form-group input { padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-size: 16px; }
+        .form-group select:focus, .form-group input:focus { border-color: #8B0000; outline: none; }
+        .login-button { background: #8B0000; color: white; border: none; padding: 12px; border-radius: 8px; font-size: 16px; cursor: pointer; margin-top: 10px; }
+        .login-button:hover { background: #a00; }
+        
+        /* 🔥 ЧЕКБОКС ЗАПОМНИТЬ ПАРОЛЬ */
+.remember-password { display: flex; align-items: center; gap: 8px; margin: 10px 0; }
+.remember-password input[type="checkbox"] { 
+    width: 16px; 
+    height: 16px; 
+    margin: 0; 
+    appearance: none;
+    -webkit-appearance: none;
+    border: 2px solid #333;
+    border-radius: 3px;
+    background: white;
+    cursor: pointer;
+    position: relative;
+}
+.remember-password input[type="checkbox"]:checked {
+    background: white;
+    border-color: #333;
+}
+.remember-password input[type="checkbox"]:checked::after {
+    content: "✕";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #000;
+    font-size: 12px;
+    font-weight: bold;
+}
+.remember-password label { margin-bottom: 0; font-weight: normal; color: #555; font-size: 14px; }
+
+/* 🔥 СТИЛИ ЧЕКБОКСОВ В ФИЛЬТРАХ */
+.checkbox-item input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border: 2px solid #333;
+    border-radius: 3px;
+    background: white;
+    cursor: pointer;
+    position: relative;
+    margin-right: 8px;
+}
+
+.checkbox-item input[type="checkbox"]:checked {
+    background: white;
+    border-color: #333;
+}
+
+.checkbox-item input[type="checkbox"]:checked::after {
+    content: "✕";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #000;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.checkbox-item input[type="checkbox"]:hover {
+    border-color: #666;
+}
+
+        /* 🔥 ОСНОВНОЙ ИНТЕРФЕЙС */
+        .user-info { 
+            position: absolute; 
+            top: 10px; 
+            right: 10px; 
+            background: white; 
+            padding: 8px 12px; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1); 
+            z-index: 1000; 
+            display: flex; 
+            align-items: center; 
+            gap: 8px; 
+            font-size: 0.9rem;
+        }
+        .logout-btn { background: #e74c3c; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; }
+        .logout-btn:hover { background: #c0392b; }
+
+        /* 🔥 УБИРАЕМ СТАРЫЕ ПАНЕЛИ УПРАВЛЕНИЯ */
+        .admin-controls, .inspector-controls, .work-day-status { 
+            display: none !important; 
+        }
+
+        .container { display: flex; height: 100vh; flex-direction: row; }
+        
+        /* 🔥 ПЕРЕДЕЛАННЫЙ САЙДБАР */
+        .sidebar { 
+            width: 400px; 
+            height: 100vh; 
+            background: white; 
+            padding: 15px; 
+            border-right: 2px solid #dee2e6; 
+            overflow-y: auto; 
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1); 
+            display: flex; 
+            flex-direction: column;
+            position: relative;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+        
+        /* 🔥 КНОПКА СКРЫТИЯ САЙДБАРА */
+        .sidebar-toggle {
+            position: absolute;
+            top: 50%;
+            right: -15px;
+            transform: translateY(-50%);
+            background: #8B0000;
+            color: white;
+            border: none;
+            width: 15px;
+            height: 60px;
+            border-radius: 0 5px 5px 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            z-index: 101;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.2);
+        }
+        
+        .sidebar.collapsed {
+            transform: translateX(-385px);
+        }
+        
+        .sidebar.collapsed .sidebar-toggle {
+            right: -40px;
+        }
+        
+        .map-container { 
+            flex: 1; 
+            position: relative; 
+            height: 100vh; 
+            transition: margin-left 0.3s ease;
+        }
+        
+        #map { width: 100%; height: 100%; }
+
+        .header { background: #8B0000; color: white; padding: 12px; border-radius: 8px; margin-bottom: 15px; text-align: left; }
+        
+        /* 🔥 НОВЫЕ СЕКЦИИ УПРАВЛЕНИЯ В САЙДБАРЕ */
+        .control-section {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .control-section-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #2c3e50;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 🔥 КНОПКИ ФИЛЬТРОВ (оригинальный размер как "Выбрать всех") */
+.control-button, .list-control-button {
+    padding: 8px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: bold;
+    text-align: center;
+    background: #3498db;
+    color: white;
+    transition: all 0.3s ease;
+    flex: 1;
+}
+
+/* 🔥 АДМИНСКИЕ КНОПКИ (такой же стиль, но меньше) */
+.admin-btn, .inspector-btn, .close-day-btn {
+    padding: 6px 8px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: bold;
+    text-align: center;
+    background: #3498db;
+    color: white;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+    width: 100%;
+    margin-bottom: 4px;
+}
+
+/* Ховер-эффекты для всех кнопок */
+.control-button:hover, .list-control-button:hover, .admin-btn:hover, .inspector-btn:hover, .close-day-btn:hover {
+    background: #2980b9;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+/* 🔥 ЦВЕТА ДЛЯ РАЗНЫХ ТИПОВ КНОПОК */
+.admin-btn { 
+    background: #3498db; 
+}
+.admin-btn:hover { 
+    background: #2980b9; 
+}
+
+.inspector-btn { 
+    background: #90EE90; 
+    color: #006400; 
+}
+.inspector-btn:hover { 
+    background: #7CFC00; 
+    color: #006400; 
+}
+
+.close-day-btn { 
+    background: #FFB6C1; 
+    color: #8B0000; 
+}
+.close-day-btn:hover { 
+    background: #FF69B4; 
+    color: #8B0000; 
+}
+
+.close-day-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: #FFB6C1;
+    color: #8B0000;
+}
+
+.close-day-btn:disabled:hover {
+    background: #FFB6C1;
+    color: #8B0000;
+    transform: none;
+    box-shadow: none;
+}
+
+/* 🔥 СЕТКА ДЛЯ АДМИНСКИХ КНОПОК */
+.control-buttons-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+/* 🔥 КНОПКИ В ФИЛЬТРАХ */
+.control-buttons, .list-control-buttons {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+        .work-day-indicator {
+            padding: 8px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            text-align: center;
+            margin-top: 8px;
+            border: 2px solid;
+        }
+        
+        .work-day-indicator.open { 
+            background: #d4edda; 
+            color: #155724; 
+            border-color: #c3e6cb; 
+        }
+        
+        .work-day-indicator.closed { 
+            background: #f8d7da; 
+            color: #721c24; 
+            border-color: #f1b0b7; 
+        }
+
+        .filter-section { margin-bottom: 15px; }
+        .filter-title { font-weight: bold; margin-bottom: 8px; color: #333; font-size: 0.9rem; }
+        .checkbox-group { max-height: 150px; overflow-y: auto; border: 1px solid #ddd; padding: 8px; border-radius: 5px; background: white; }
+        .checkbox-item { margin-bottom: 6px; display: flex; align-items: center; padding: 4px; font-size: 0.85rem; }
+        .checkbox-item input { margin-right: 6px; }
+        .color-dot { width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; display: inline-block; }
+        .inspector-icon { margin-right: 6px; font-size: 14px; }
+        .inspector-counter { margin-left: auto; font-size: 10px; font-weight: bold; color: #666; background: #f8f9fa; padding: 2px 5px; border-radius: 10px; border: 1px solid #dee2e6; min-width: 25px; text-align: center; }
+        .inspector-counter.completed { color: #27ae60; background: #d4edda; border-color: #c3e6cb; }
+        .inspector-counter.admin { color: #00FF7F; background: #e6fff2; border-color: #00FF7F; }
+        .inspector-counter.inactive { color: #999; background: #f0f0f0; border-color: #ddd; }
+
+        /* 🔥 СЧЕТЧИКИ ДЛЯ СПИСКОВ */
+        .list-counter { font-size: 10px; font-weight: bold; color: #666; background: #f8f9fa; padding: 2px 5px; border-radius: 10px; border: 1px solid #dee2e6; margin-left: 6px; }
+
+        .search-box { width: 100%; padding: 8px; margin-bottom: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 0.9rem; }
+        .control-buttons { display: flex; gap: 8px; margin-bottom: 12px; }
+        .control-button { flex: 1; padding: 8px; border: none; border-radius: 5px; cursor: pointer; background: #3498db; color: white; font-size: 0.85rem; }
+        .control-button:hover { background: #2980b9; }
+
+        /* 🔥 ИСПРАВЛЕННЫЕ СТИЛИ ДЛЯ ФИЛЬТРОВ СПИСКОВ */
+        .list-control-buttons { display: flex; gap: 8px; margin-bottom: 12px; }
+        .list-control-button { flex: 1; padding: 8px; border: none; border-radius: 5px; cursor: pointer; background: #3498db; color: white; font-size: 0.85rem; }
+        .list-control-button:hover { background: #2980b9; }
+
+        .stats { background: #34495e; color: white; padding: 12px; border-radius: 8px; margin-top: 12px; font-size: 0.85rem; text-align: center; }
+        .refresh-btn { background: #e74c3c; color: white; border: none; padding: 8px; border-radius: 5px; cursor: pointer; width: 100%; margin-bottom: 12px; font-size: 0.85rem; }
+        .refresh-btn:hover { background: #c0392b; }
+        .refresh-btn.force { background: #e67e22; }
+        .refresh-btn.force:hover { background: #d35400; }
+
+        .notification { 
+            position: fixed; 
+            top: 10px; 
+            right: 10px; 
+            padding: 12px 15px; 
+            border-radius: 5px; 
+            color: white; 
+            z-index: 1000; 
+            font-weight: bold; 
+            max-width: 280px; 
+            font-size: 0.9rem;
+        }
+        .notification.success { background: #27ae60; }
+        .notification.error { background: #e74c3c; }
+
+        /* 🔥 ТАБЫ И СПИСКИ ОБЪЕКТОВ */
+        .tab-buttons { display: flex; margin-bottom: 12px; border-bottom: 2px solid #dee2e6; }
+        .tab-button { flex: 1; padding: 8px; background: none; border: none; cursor: pointer; font-size: 0.85rem; font-weight: bold; color: #6c757d; border-bottom: 2px solid transparent; }
+        .tab-button.active { color: #3498db; border-bottom: 2px solid #3498db; }
+        .tab-content { flex: 1; display: flex; flex-direction: column; }
+        .tab-pane { flex: 1; display: none; flex-direction: column; }
+        .tab-pane.active { display: flex; }
+
+        .objects-list { flex: 1; overflow-y: auto; border: 1px solid #ddd; border-radius: 5px; margin-top: 15px; background: white; }
+        .objects-list-title { background: #34495e; color: white; padding: 8px; font-weight: bold; text-align: center; border-radius: 5px 5px 0 0; font-size: 0.9rem; }
+        .object-item { padding: 8px; border-bottom: 1px solid #eee; cursor: pointer; display: flex; align-items: center; font-size: 0.85rem; }
+        .object-item:hover { background: #f8f9fa; }
+        .object-item:last-child { border-bottom: none; }
+        .object-id { font-weight: bold; color: #2c3e50; margin-right: 6px; }
+        .object-address { flex: 1; font-size: 0.8rem; color: #555; }
+        .object-inspector { font-size: 0.75rem; color: #7f8c8d; margin-top: 2px; }
+        .object-status { margin-left: 8px; font-size: 9px; padding: 2px 5px; border-radius: 8px; }
+
+        /* 🔥 СТИЛИ БАЛЛУНОВ И КНОПОК */
+        .coordinates-btn { background: #9b59b6; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; margin: 2px; flex: 1; }
+        .coordinates-btn:hover { background: #8e44ad; }
+        .checklist-btn { background: #e67e22; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; margin: 2px; text-decoration: none; display: inline-block; text-align: center; flex: 1; }
+        .checklist-btn:hover { background: #d35400; }
+        .yandex-disk-btn { background: #ffcc00; color: #000; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; margin: 2px; text-decoration: none; display: inline-block; text-align: center; flex: 1; font-weight: bold; }
+        .yandex-disk-btn:hover { background: #e6b800; }
+        .button-group { display: flex; gap: 4px; margin-top: 8px; flex-wrap: wrap; }
+        .entry-exit-buttons { display: flex; gap: 4px; margin-top: 8px; }
+        .entry-exit-buttons button { flex: 1; padding: 8px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.8rem; font-weight: bold; }
+        .entry-btn { background: #3498db; color: white; }
+        .entry-btn:hover { background: #2980b9; }
+        .exit-btn { background: #27ae60; color: white; }
+        .exit-btn:hover { background: #219a52; }
+        .cancel-entry-btn { background: #e74c3c; color: white; }
+        .cancel-entry-btn:hover { background: #c0392b; }
+
+        .reassign-select { width: 100%; padding: 6px; border: 2px solid #3498db; border-radius: 4px; margin-top: 5px; font-size: 0.8rem; }
+        .status-badge { display: inline-block; padding: 2px 6px; border-radius: 12px; font-size: 10px; font-weight: bold; margin: 4px 0; color: white; }
+        .status-new { background: #e74c3c; }
+        .status-completed { background: #27ae60; }
+        .status-active { background: #3498db; }
+
+        .entry-warning { background: #fff3cd; color: #856404; padding: 6px; border-radius: 4px; border: 1px solid #ffeaa7; margin-top: 5px; font-size: 0.75rem; text-align: center; }
+
+        /* 🔥 СТИЛИ УПРАВЛЕНИЯ ИНСПЕКТОРАМИ */
+        .filter-access-menu, .inspector-management-menu { 
+    position: fixed; 
+    top: 280px; /* 🔥 ФИКСИРОВАННОЕ ЗНАЧЕНИЕ В PX */
+    left: 50%; 
+    transform: translateX(-50%); /* 🔥 УБИРАЕМ translateY */
+    background: white; 
+    padding: 15px; 
+    border-radius: 10px; 
+    box-shadow: 0 5px 30px rgba(0,0,0,0.3); 
+    z-index: 10000; 
+    display: none; 
+    flex-direction: column; 
+    gap: 12px; 
+    width: 95%; 
+    max-width: 500px; 
+    max-height: 70vh; 
+    overflow-y: auto; 
+}
+
+        .filter-access-title { font-weight: bold; color: #333; margin-bottom: 8px; text-align: center; font-size: 1rem; }
+        .filter-access-section { margin-bottom: 12px; }
+        .filter-access-section-title { font-weight: bold; margin-bottom: 8px; color: #555; font-size: 0.85rem; }
+        .filter-access-item { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid #f0f0f0; font-size: 0.85rem; }
+        .filter-access-all { border-top: 2px solid #ddd; padding-top: 8px; margin-top: 8px; }
+        
+        .filter-access-buttons, .inspector-management-buttons { 
+            display: flex; gap: 8px; margin-top: 12px; position: sticky; bottom: 0; 
+            background: white; padding: 12px 0; border-top: 2px solid #ddd; 
+        }
+        .filter-access-buttons button, .inspector-management-buttons button { 
+            flex: 1; padding: 10px; border: none; border-radius: 5px; cursor: pointer; font-size: 0.85rem; font-weight: bold; 
+        }
+        .save-access-btn, .save-management-btn { background: #27ae60; color: white; }
+        .save-access-btn:hover, .save-management-btn:hover { background: #219a52; }
+        .cancel-access-btn, .cancel-management-btn { background: #95a5a6; color: white; }
+        .cancel-access-btn:hover, .cancel-management-btn:hover { background: #7f8c8d; }
+
+        .accordion { border: 1px solid #ddd; border-radius: 5px; margin-bottom: 8px; }
+        .accordion-header { background: #f8f9fa; padding: 10px 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 0.85rem; }
+        .accordion-header:hover { background: #e9ecef; }
+        .accordion-content { padding: 12px; border-top: 1px solid #ddd; display: none; }
+        .accordion-content.active { display: block; }
+
+        .search-management { width: 100%; padding: 8px; margin-bottom: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 0.85rem; }
+        .management-section { margin-bottom: 12px; }
+        .management-section-title { font-weight: bold; margin-bottom: 6px; color: #555; font-size: 0.85rem; }
+        .management-controls { display: flex; gap: 8px; align-items: center; }
+        .color-preview { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #ddd; }
+        
+        /* 🔥 КРАСИВАЯ КНОПКА ПРИМЕНИТЬ ИЗМЕНЕНИЯ */
+        .apply-changes-btn {
+            background: linear-gradient(135deg, #27ae60, #219a52);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(39, 174, 96, 0.3);
+            width: 100%;
+            margin-top: 8px;
+        }
+        .apply-changes-btn:hover {
+            background: linear-gradient(135deg, #219a52, #1e8449);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(39, 174, 96, 0.4);
+        }
+        .apply-changes-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(39, 174, 96, 0.3);
+        }
+
+        .select-all-btn { background: #f8f9fa; color: #333; border: 1px solid #ddd; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 0.75rem; margin-bottom: 8px; width: 100%; }
+        .select-all-btn:hover { background: #e9ecef; border-color: #adb5bd; }
+
+        .color-palette { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+        .color-option { width: 25px; height: 25px; border-radius: 50%; border: 2px solid #ddd; cursor: pointer; transition: all 0.2s; }
+        .color-option:hover { transform: scale(1.1); border-color: #333; }
+        .color-option.selected { border-color: #333; transform: scale(1.2); box-shadow: 0 0 5px rgba(0,0,0,0.3); }
+
+        .icon-select, .status-select { width: 100%; padding: 6px; border: 2px solid #3498db; border-radius: 4px; margin-top: 5px; font-size: 0.85rem; }
+
+        /* 🔥 МОБИЛЬНЫЙ РЕЖИМ - КНОПКА ПАНЕЛИ УПРАВЛЕНИЯ */
+      .mobile-toggle-btn {
+    position: fixed;
+    top: 100px;  
+    right: 25px; 
+    background: #3498db;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    z-index: 1001;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    display: none;
+}
+
+.mobile-toggle-btn:hover {
+    background: #2980b9;
+}
+
+/* 🔥 БЛОК ПОЛЬЗОВАТЕЛЯ */
+.user-info { 
+    position: fixed; 
+    top: 60px; 
+    right: 30px; 
+    background: white; 
+    padding: 8px 12px; 
+    border-radius: 8px; 
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1); 
+    z-index: 1000; 
+    display: flex; 
+    align-items: center; 
+    gap: 8px; 
+    font-size: 0.9rem;
+}
+        
+        .mobile-toggle-btn:hover {
+            background: #2980b9;
+        }
+
+        /* 🔥 СТИЛИ ДЛЯ БАЛЛУНОВ */
+        .balloon-content {
+            max-width: 280px;
+            padding: 10px;
+        }
+        
+        /* 🔥 АДАПТИВНЫЕ СТИЛИ ДЛЯ МОБИЛЬНЫХ */
+        @media (max-width: 768px) {
+            .container { 
+                flex-direction: column; 
+                height: 100vh;
+            }
+            
+            .sidebar { 
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                z-index: 1000;
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+                border-right: none;
+                overflow-y: auto;
+            }
+            
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+            
+            .sidebar-toggle {
+                display: none;
+            }
+            
+            .map-container {
+                margin-left: 0 !important;
+                height: 100vh;
+            }
+            
+            .mobile-toggle-btn {
+                display: block;
+            }
+            
+            .user-info {
+                top: 60px;
+                right: 10px;
+            }
+            
+            .filter-access-menu, .inspector-management-menu { 
+                width: 98%; 
+                max-width: 98%;
+            }
+            
+            .balloon-content {
+                max-width: 250px;
+                padding: 8px;
+            }
+        }
+
+        /* 🔥 УЛУЧШЕННЫЕ СТИЛИ ДЛЯ МОБИЛЬНЫХ УСТРОЙСТВ */
+        @media (max-width: 480px) {
+            .login-container { padding: 20px; }
+            .login-header h2 { font-size: 1.3rem; }
+            .login-header p { font-size: 0.8rem; }
+            
+            .user-info { padding: 6px 10px; font-size: 0.8rem; }
+            .logout-btn { padding: 4px 8px; font-size: 0.75rem; }
+            
+            .sidebar { padding: 12px; }
+            .header { padding: 10px; margin-bottom: 12px; }
+            
+            .control-buttons-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .filter-access-menu, .inspector-management-menu { 
+                padding: 12px; 
+                width: 98%; 
+            }
+            
+            .balloon-content {
+                max-width: 220px;
+                padding: 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 🔥 МЕНЮ ЛОГИНА -->
+    <div class="login-overlay" id="loginOverlay">
+        <div class="login-container">
+            <div class="login-header">
+                <h2>АНО "СМГ"</h2>
+                <p>Департамент градостроительной политики города Москвы</p>
+            </div>
+            <div class="login-form">
+                <div class="form-group">
+                    <label for="userSelect">Выберите пользователя:</label>
+                    <select id="userSelect">
+                        <option value="">-- Загрузка инспекторов... --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="passwordInput">Пароль:</label>
+                    <input type="password" id="passwordInput" placeholder="Введите пароль">
+                </div>
+                <!-- 🔥 ЧЕКБОКС ЗАПОМНИТЬ ПАРОЛЬ -->
+                <div class="remember-password">
+                    <input type="checkbox" id="rememberPassword">
+                    <label for="rememberPassword">💾 Запомнить пароль</label>
+                </div>
+                <button class="login-button" onclick="login()">Войти</button>
+                <!-- 🔥 КНОПКА ОБНОВЛЕНИЯ ИНСПЕКТОРОВ -->
+                <button class="refresh-btn" onclick="refreshInspectorsList()" style="background: #9b59b6;">🔄 Обновить список инспекторов</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔥 КНОПКА МОБИЛЬНОЙ ПАНЕЛИ -->
+    <button class="mobile-toggle-btn" id="mobileToggleBtn" onclick="toggleMobileSidebar()">📱 Панель</button>
+
+    <!-- 🔥 ОСНОВНОЙ ИНТЕРФЕЙС -->
+    <div class="user-info" id="userInfo" style="display: none;">
+        <span id="currentUser"></span>
+        <button class="logout-btn" onclick="logout()">Выйти</button>
+    </div>
+
+    <!-- 🔥 МЕНЮ ДОСТУПА К ФИЛЬТРАМ -->
+    <div class="filter-access-menu" id="filterAccessMenu">
+        <div class="filter-access-title">🔓 Настройка доступа к фильтрам</div>
+        
+        <input type="text" class="search-management" id="searchAccess" placeholder="🔍 Поиск по инспекторам..." onkeyup="filterAccessInspectors()">
+        
+        <div class="filter-access-buttons">
+            <button class="save-access-btn" onclick="saveFilterAccess()">💾 Сохранить настройки доступа</button>
+        </div>
+        
+        <div class="filter-access-all">
+            <div class="filter-access-item">
+                <input type="checkbox" id="accessAll" onchange="toggleAllFilterAccess()">
+                <label for="accessAll"><strong>Выдать доступ всем</strong></label>
+            </div>
+        </div>
+        <div id="filterAccessContent" style="max-height: 400px; overflow-y: auto;"></div>
+    </div>
+
+    <!-- 🔥 МЕНЮ УПРАВЛЕНИЯ ИНСПЕКТОРАМИ -->
+    <div class="inspector-management-menu" id="inspectorManagementMenu">
+        <div class="filter-access-title">👥 Управление инспекторами</div>
+        
+        <input type="text" class="search-management" id="searchManagement" placeholder="🔍 Поиск по инспекторам..." onkeyup="filterManagementInspectors()">
+        
+        <div id="inspectorManagementContent" style="max-height: 500px; overflow-y: auto;"></div>
+    </div>
+
+    <!-- 🔥 ОСНОВНОЙ КОНТЕЙНЕР -->
+    <div class="container" id="mainContainer" style="display: none;">
+        <!-- 🔥 САЙДБАР С ВСЕМИ ЭЛЕМЕНТАМИ УПРАВЛЕНИЯ -->
+        <div class="sidebar" id="sidebar">
+            <!-- 🔥 КНОПКА СКРЫТИЯ САЙДБАРА -->
+            <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">◀</button>
+            
+            <div class="header">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <div style="font-size: 24px;">🏛️</div>
+                    <div>
+                        <h2 style="margin: 0; font-size: 18px; color: white;">АНО "СМГ"</h2>
+                        <p style="margin: 5px 0 0 0; font-size: 12px; color: white; opacity: 0.9;">
+                            Департамент градостроительной политики города Москвы
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 🔥 СЕКЦИЯ УПРАВЛЕНИЯ РАБОЧИМ ДНЕМ (ДЛЯ ИНСПЕКТОРОВ) -->
+            <div class="control-section" id="workDaySection" style="display: none;">
+                <div class="control-section-title">📅 Управление рабочим днем</div>
+                <div class="control-buttons-grid">
+                   <button class="inspector-btn" id="openDayBtn" onclick="startWorkDay()">🟢 Открыть день</button>
+<button class="inspector-btn close-day-btn" id="closeDayBtn" onclick="endWorkDay()" disabled>🔴 Закрыть день</button>
+                </div>
+                <div class="work-day-indicator closed" id="workDayIndicator">Статус: День закрыт</div>
+            </div>
+
+            <!-- 🔥 СЕКЦИЯ АДМИНИСТРАТОРА -->
+            <div class="control-section" id="adminSection" style="display: none;">
+                <div class="control-section-title">⚙️ Административные функции</div>
+                <div class="control-buttons-grid">
+                    <button class="admin-btn" onclick="toggleInspectorsHomes()">🏠 Показать инспекторов</button>
+                    <button class="admin-btn" id="managementBtn" onclick="toggleInspectorsManagement()">👥 Управление инспекторами</button>
+                    <button class="admin-btn" id="accessBtn" onclick="toggleFilterAccessMenu()">🔓 Доступ к фильтрам</button>
+                </div>
+            </div>
+
+            <!-- 🔥 ТАБЫ -->
+            <div class="tab-buttons">
+                <button class="tab-button active" onclick="switchTab('filters')">Фильтры</button>
+                <button class="tab-button" onclick="switchTab('objects')">Список объектов</button>
+            </div>
+
+            <div class="tab-content">
+                <!-- 🔥 ВКЛАДКА ФИЛЬТРОВ -->
+                <div class="tab-pane active" id="filters-tab">
+                    <div class="filter-section">
+                        <div class="filter-title">🔍 Поиск объекта</div>
+                        <input type="text" id="searchInput" class="search-box" placeholder="Введите номер точки или адрес..." onkeyup="updateFilters()">
+                    </div>
+
+                    <div class="filter-section">
+                        <div class="filter-title">👤 Фильтр по инспекторам</div>
+                        <input type="text" id="searchInspectors" class="search-box" placeholder="🔍 Поиск по инспекторам..." onkeyup="filterInspectorsList()">
+                        <div class="control-buttons">
+    <button class="control-button" onclick="selectAllInspectors(); saveFilterState();">Выбрать всех</button>
+    <button class="control-button" onclick="deselectAllInspectors(); saveFilterState();">Сбросить всех</button>
+</div>
+                        <div class="checkbox-group" id="inspectorsList">
+                            <div class="loading">Загрузка инспекторов...</div>
+                        </div>
+                    </div>
+
+                    <div class="filter-section">
+                        <div class="filter-title">📋 Фильтр по спискам</div>
+                        <div class="list-control-buttons">
+    <button class="list-control-button" onclick="selectAllLists(); saveFilterState();">Выбрать все</button>
+    <button class="list-control-button" onclick="deselectAllLists(); saveFilterState();">Сбросить все</button>
+</div>
+                        <div class="checkbox-group" id="listsList">
+                            <div class="loading">Загрузка списков...</div>
+                        </div>
+                    </div>
+
+                    <div class="filter-section">
+                        <div class="filter-title">⚙️ Настройки отображения</div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="showHidden" onchange="updateFilters(); saveFilterState();">
+                            <label for="showHidden"> МОНИТОРИНГ ЗАВЕРШЕН ✅ </label>
+                        </div>
+                    </div>
+
+                    <div class="stats">
+                        <!-- 🔥 ТОЛЬКО ОДНА КНОПКА ОБНОВЛЕНИЯ -->
+                        <button class="refresh-btn force" onclick="forceRefreshData()">⚡ Принудительное обновление</button>
+                        <div>📊 Статистика:</div>
+                        <div id="objectsCounter">Показано: 0 из 0 объектов</div>
+                        <div id="completedCounter">Выполнено: 0 объектов</div>
+                        <div id="activeCounter" style="margin-top: 5px; font-size: 12px; color: #3498db;"></div>
+                    </div>
+                </div>
+
+                <!-- 🔥 ВКЛАДКА СПИСКА ОБЪЕКТОВ -->
+                <div class="tab-pane" id="objects-tab">
+                    <div class="filter-section">
+                        <div class="filter-title">🔍 Поиск в списке</div>
+                        <input type="text" id="searchListInput" class="search-box" placeholder="Введите номер точки или адрес..." onkeyup="updateObjectsList()">
+                    </div>
+                    <div class="objects-list">
+                        <div class="objects-list-title">📋 Список объектов</div>
+                        <div id="objectsListContent">
+                            <div class="loading">Загрузка объектов...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="map-container">
+            <div id="map"></div>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        // 🔥 КОНФИГУРАЦИЯ
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzBLM6DSadIf7CxLSjz0PjSQlYMd61JN931-Mor9AfkLLxnARmq-tZtHGxPXiYe4EJk/exec';
+        
+        // 🔥 КЛЮЧИ ДЛЯ LOCALSTORAGE
+const SESSION_KEY = 'map_session';
+const REMEMBER_ME_KEY = 'remember_password';
+const SAVED_PASSWORDS_KEY = 'saved_passwords';
+const WORK_DAY_STATUS_KEY = 'work_day_status';
+const WORK_DAY_START_TIME_KEY = 'work_day_start_time';
+const INSPECTORS_CACHE_KEY = 'inspectors_cache';
+const INSPECTORS_CACHE_TIMESTAMP = 'inspectors_cache_timestamp';
+const FILTERS_STATE_KEY = 'filters_state'; // <-- ЭТО НОВЫЙ КЛЮЧ
+
+        // 🔥 НАСТРОЙКИ СЕССИИ
+        const SESSION_TIMEOUT = 24 * 60 * 60 * 1000; // 24 часа
+
+        // 🔥 ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ
+let currentUser = null;
+let userAccessRights = 'Инспектор';
+let objectsData = [];
+let map, objectManager, activeObjectsLayer, inspectorsHomesLayer;
+let showInspectorsHomes = false;
+let isWorkDayOpen = false;
+let availableIcons = {};
+let availableColors = [];
+let filterAccessSettings = {};
+let activeMenu = null;
+let isSidebarCollapsed = false;
+
+// 🔥 СОХРАНЕНИЕ СОСТОЯНИЯ ФИЛЬТРОВ
+function saveFilterState() {
+    try {
+        const filterState = {
+            inspectors: getSelectedInspectors(),
+            lists: getSelectedLists(),
+            showHidden: document.getElementById('showHidden').checked,
+            timestamp: Date.now()
+        };
+        localStorage.setItem(FILTERS_STATE_KEY, JSON.stringify(filterState));
+        console.log('✅ Состояние фильтров сохранено');
+    } catch (error) {
+        console.error('❌ Ошибка сохранения фильтров:', error);
+    }
+}
+
+// 🔥 ЗАГРУЗКА СОСТОЯНИЯ ФИЛЬТРОВ
+function loadFilterState() {
+    try {
+        const saved = localStorage.getItem(FILTERS_STATE_KEY);
+        if (saved) {
+            const filterState = JSON.parse(saved);
+            
+            // 🔥 ВОССТАНАВЛИВАЕМ ИНСПЕКТОРОВ
+            const inspectorCheckboxes = document.querySelectorAll('#inspectorsList input[type="checkbox"]');
+            inspectorCheckboxes.forEach(checkbox => {
+                const inspector = checkbox.id.replace('insp_', '');
+                checkbox.checked = filterState.inspectors.includes(inspector);
+            });
+            
+            // 🔥 ВОССТАНАВЛИВАЕМ СПИСКИ
+            const listCheckboxes = document.querySelectorAll('#listsList input[type="checkbox"]');
+            listCheckboxes.forEach(checkbox => {
+                const list = checkbox.id.replace('list_', '');
+                checkbox.checked = filterState.lists.includes(list);
+            });
+            
+            // 🔥 ВОССТАНАВЛИВАЕМ ЧЕКБОКС "МОНИТОРИНГ"
+            document.getElementById('showHidden').checked = filterState.showHidden;
+            
+            console.log('✅ Состояние фильтров восстановлено');
+            return true;
+        }
+    } catch (error) {
+        console.error('❌ Ошибка загрузки фильтров:', error);
+    }
+    return false;
+}
+
+// 🔥 СБРОС ФИЛЬТРОВ К СОСТОЯНИЮ "ПО УМОЛЧАНИЮ"
+function resetFiltersToDefault() {
+    // 🔥 ВЫБИРАЕМ ВСЕХ ИНСПЕКТОРОВ (кроме неактивных)
+    const inspectorCheckboxes = document.querySelectorAll('#inspectorsList input[type="checkbox"]');
+    inspectorCheckboxes.forEach(checkbox => {
+        const inspector = checkbox.id.replace('insp_', '');
+        const style = getInspectorStyle(inspector);
+        checkbox.checked = style.status === 'active'; // только активных
+    });
+    
+    // 🔥 ВЫБИРАЕМ ВСЕ СПИСКИ
+    const listCheckboxes = document.querySelectorAll('#listsList input[type="checkbox"]');
+    listCheckboxes.forEach(checkbox => {
+        checkbox.checked = true;
+    });
+    
+    // 🔥 СБРАСЫВАЕМ ЧЕКБОКС "МОНИТОРИНГ"
+    document.getElementById('showHidden').checked = false;
+    
+    console.log('✅ Фильтры сброшены к состоянию по умолчанию');
+    saveFilterState();
+    updateFilters();
+}
+
+        // 🔥 ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🟡 Страница загружена, проверяем сессию...');
+            
+            // Всегда загружаем свежих инспекторов
+            loadInspectorsFromServer();
+            
+            // Пытаемся восстановить сессию
+            if (restoreSession()) {
+                console.log('✅ Сессия восстановлена');
+            }
+            
+            // Инициализируем карту
+            ymaps.ready(initMap);
+            
+            // Обработчик клика по карте для скрытия мобильного сайдбара
+            document.getElementById('map').addEventListener('click', function() {
+                if (checkMobileDevice() && document.getElementById('sidebar').classList.contains('mobile-open')) {
+                    toggleMobileSidebar();
+                }
+            });
+        });
+
+        // 🔥 ПРОВЕРКА МОБИЛЬНОГО УСТРОЙСТВА
+        function checkMobileDevice() {
+            return window.innerWidth <= 768;
+        }
+
+        // 🔥 ПЕРЕКЛЮЧЕНИЕ САЙДБАРА (ДЕСКТОП)
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const toggleBtn = document.getElementById('sidebarToggle');
+            
+            isSidebarCollapsed = !isSidebarCollapsed;
+            
+            if (isSidebarCollapsed) {
+                sidebar.classList.add('collapsed');
+                toggleBtn.innerHTML = '▶';
+            } else {
+                sidebar.classList.remove('collapsed');
+                toggleBtn.innerHTML = '◀';
+            }
+        }
+
+        // 🔥 ПЕРЕКЛЮЧЕНИЕ МОБИЛЬНОГО САЙДБАРА
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const toggleBtn = document.getElementById('mobileToggleBtn');
+            
+            if (sidebar.classList.contains('mobile-open')) {
+                sidebar.classList.remove('mobile-open');
+                toggleBtn.textContent = '📱 Панель';
+            } else {
+                sidebar.classList.add('mobile-open');
+                toggleBtn.textContent = '✕ Закрыть';
+            }
+        }
+
+        // 🔥 СИСТЕМА СЕССИЙ И АУТЕНТИФИКАЦИИ
+        function saveSession() {
+            if (currentUser) {
+                const sessionData = {
+                    user: currentUser,
+                    role: userAccessRights,
+                    timestamp: Date.now()
+                };
+                localStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
+                console.log('✅ Сессия сохранена');
+            }
+        }
+
+        function restoreSession() {
+            try {
+                const sessionData = localStorage.getItem(SESSION_KEY);
+                if (sessionData) {
+                    const session = JSON.parse(sessionData);
+                    const sessionAge = Date.now() - session.timestamp;
+                    
+                    if (sessionAge < SESSION_TIMEOUT) {
+                        console.log('🔄 Восстанавливаем сессию для:', session.user);
+                        
+                        currentUser = session.user;
+                        userAccessRights = session.role;
+                        
+                        // Восстанавливаем статус рабочего дня ОТДЕЛЬНО от сессии
+                        const workDayStatus = getWorkDayStatus();
+                        isWorkDayOpen = workDayStatus.isOpen;
+                        
+                        showMainInterface();
+                        loadData();
+                        return true;
+                    } else {
+                        console.log('❌ Сессия истекла');
+                        clearSession();
+                    }
+                }
+            } catch (error) {
+                console.error('❌ Ошибка восстановления сессии:', error);
+                clearSession();
+            }
+            return false;
+        }
+
+        function clearSession() {
+            localStorage.removeItem(SESSION_KEY);
+            currentUser = null;
+            userAccessRights = 'Инспектор';
+        }
+
+        // 🔥 СИСТЕМА "ЗАПОМНИТЬ ПАРОЛЬ"
+        function savePassword(username, password) {
+            try {
+                const rememberMe = document.getElementById('rememberPassword').checked;
+                
+                if (rememberMe && username && password) {
+                    localStorage.setItem(REMEMBER_ME_KEY, 'true');
+                    
+                    const savedPasswords = getSavedPasswords();
+                    savedPasswords[username] = password;
+                    localStorage.setItem(SAVED_PASSWORDS_KEY, JSON.stringify(savedPasswords));
+                    
+                    console.log('✅ Пароль сохранен для:', username);
+                } else {
+                    clearSavedPassword(username);
+                }
+            } catch (error) {
+                console.error('❌ Ошибка сохранения пароля:', error);
+            }
+        }
+
+        function getSavedPasswords() {
+            try {
+                const saved = localStorage.getItem(SAVED_PASSWORDS_KEY);
+                return saved ? JSON.parse(saved) : {};
+            } catch (error) {
+                return {};
+            }
+        }
+
+        function getSavedPassword(username) {
+            try {
+                const savedPasswords = getSavedPasswords();
+                return savedPasswords[username] || null;
+            } catch (error) {
+                return null;
+            }
+        }
+
+        function clearSavedPassword(username) {
+            try {
+                const savedPasswords = getSavedPasswords();
+                if (savedPasswords[username]) {
+                    delete savedPasswords[username];
+                    localStorage.setItem(SAVED_PASSWORDS_KEY, JSON.stringify(savedPasswords));
+                }
+            } catch (error) {
+                console.error('❌ Ошибка удаления пароля:', error);
+            }
+        }
+
+        function autoFillLoginForm() {
+            const userSelect = document.getElementById('userSelect');
+            const passwordInput = document.getElementById('passwordInput');
+            const rememberCheckbox = document.getElementById('rememberPassword');
+            
+            if (userSelect.value) {
+                const savedPassword = getSavedPassword(userSelect.value);
+                if (savedPassword) {
+                    passwordInput.value = savedPassword;
+                    rememberCheckbox.checked = true;
+                } else {
+                    passwordInput.value = '';
+                    rememberCheckbox.checked = localStorage.getItem(REMEMBER_ME_KEY) === 'true';
+                }
+            }
+        }
+
+        // 🔥 СИСТЕМА РАБОЧЕГО ДНЯ
+        function saveWorkDayStatus(isOpen, startTime = null) {
+            try {
+                localStorage.setItem(WORK_DAY_STATUS_KEY, isOpen ? 'open' : 'closed');
+                if (startTime) {
+                    localStorage.setItem(WORK_DAY_START_TIME_KEY, startTime);
+                }
+                console.log('✅ Статус рабочего дня сохранен:', isOpen ? 'открыт' : 'закрыт');
+            } catch (error) {
+                console.error('❌ Ошибка сохранения статуса рабочего дня:', error);
+            }
+        }
+
+        function getWorkDayStatus() {
+            try {
+                const status = localStorage.getItem(WORK_DAY_STATUS_KEY);
+                const startTime = localStorage.getItem(WORK_DAY_START_TIME_KEY);
+                
+                return {
+                    isOpen: status === 'open',
+                    startTime: startTime
+                };
+            } catch (error) {
+                return { isOpen: false, startTime: null };
+            }
+        }
+
+        function clearWorkDayStatus() {
+            try {
+                localStorage.removeItem(WORK_DAY_STATUS_KEY);
+                localStorage.removeItem(WORK_DAY_START_TIME_KEY);
+            } catch (error) {
+                console.error('❌ Ошибка очистки статуса рабочего дня:', error);
+            }
+        }
+
+        // 🔥 ЗАГРУЗКА ИНСПЕКТОРОВ - БЕЗ КЭША
+        function loadInspectorsFromServer() {
+            const callbackName = 'inspectorsLoginCallback_' + Date.now();
+            window[callbackName] = function(data) {
+                delete window[callbackName];
+                
+                if (data.success && data.inspectorsData) {
+                    updateUserSelect(data.inspectorsData);
+                    console.log('✅ Инспекторы загружены мгновенно:', Object.keys(data.inspectorsData).length);
+                } else {
+                    console.error('❌ Ошибка загрузки инспекторов');
+                // Показываем базовых инспекторов при ошибке
+                    const userSelect = document.getElementById('userSelect');
+                    userSelect.innerHTML = '<option value="">-- Ошибка загрузки --</option>';
+                }
+            };
+            
+            const url = SCRIPT_URL + '?action=getData&callback=' + callbackName;
+            const script = document.createElement('script');
+            script.src = url;
+            script.onerror = function() {
+                delete window[callbackName];
+                console.error('❌ Ошибка загрузки инспекторов');
+                const userSelect = document.getElementById('userSelect');
+                userSelect.innerHTML = '<option value="">-- Ошибка сети --</option>';
+            };
+            document.head.appendChild(script);
+        }
+
+        function refreshInspectorsList() {
+            loadInspectorsFromServer();
+            showNotification('🔄 Обновляем список инспекторов...', 'success');
+        }
+
+        function updateUserSelect(inspectorsData) {
+            const userSelect = document.getElementById('userSelect');
+            userSelect.innerHTML = '<option value="">-- Выберите инспектора --</option>';
+            
+            Object.keys(inspectorsData).forEach(inspector => {
+                const option = document.createElement('option');
+                option.value = inspector;
+                option.textContent = inspector;
+                userSelect.appendChild(option);
+            });
+            
+            // Добавляем обработчик для автозаполнения пароля
+            userSelect.addEventListener('change', autoFillLoginForm);
+            
+            console.log('✅ Обновлен список пользователей:', Object.keys(inspectorsData).length);
+        }
+
+        // 🔥 ОСНОВНЫЕ ФУНКЦИИ ИНТЕРФЕЙСА
+        function showMainInterface() {
+            document.getElementById('loginOverlay').style.display = 'none';
+            document.getElementById('mainContainer').style.display = 'flex';
+            document.getElementById('userInfo').style.display = 'flex';
+            document.getElementById('currentUser').textContent = currentUser + ' (' + userAccessRights + ')';
+            
+            // 🔥 ПОКАЗЫВАЕМ СООТВЕТСТВУЮЩИЕ СЕКЦИИ УПРАВЛЕНИЯ
+            if (userAccessRights === 'Император' || userAccessRights === 'Администратор') {
+                document.getElementById('adminSection').style.display = 'block';
+            } else {
+                document.getElementById('workDaySection').style.display = 'block';
+                updateWorkDayButtons();
+                checkWorkDayStatus();
+            }
+            
+            // 🔥 СКРЫВАЕМ КНОПКУ МОБИЛЬНОЙ ПАНЕЛИ НА ДЕСКТОПЕ
+            if (!checkMobileDevice()) {
+                document.getElementById('mobileToggleBtn').style.display = 'none';
+            }
+        }
+
+        function login() {
+            const userSelect = document.getElementById('userSelect');
+            const passwordInput = document.getElementById('passwordInput');
+            const selectedUser = userSelect.value;
+            const enteredPassword = passwordInput.value;
+
+            if (!selectedUser) {
+                alert('Пожалуйста, выберите пользователя');
+                return;
+            }
+
+            if (!enteredPassword) {
+                alert('Пожалуйста, введите пароль');
+                return;
+            }
+
+            console.log('🟡 Проверка пароля для:', selectedUser);
+            
+            const callbackName = 'verifyPasswordCallback_' + Date.now();
+            window[callbackName] = function(result) {
+                console.log('🟡 Ответ от сервера:', result);
+                delete window[callbackName];
+                
+                if (result.success && result.verified) {
+                    console.log('✅ УСПЕШНЫЙ ЛОГИН!');
+                    currentUser = selectedUser;
+                    userAccessRights = result.user.role;
+                    
+                    // Сохраняем пароль если включено "Запомнить"
+                    savePassword(selectedUser, enteredPassword);
+                    
+                    // Сохраняем сессию
+                    saveSession();
+                    
+                    showMainInterface();
+                    loadData();
+                    showNotification(`✅ Добро пожаловать, ${currentUser} (${userAccessRights})`, 'success');
+                } else {
+                    console.log('❌ ОШИБКА ЛОГИНА');
+                    alert('Неверный пароль! ' + (result.message || ''));
+                    passwordInput.value = '';
+                    passwordInput.focus();
+                }
+            };
+            
+            const url = SCRIPT_URL + '?action=verifyPassword&inspector=' + encodeURIComponent(selectedUser) + '&password=' + encodeURIComponent(enteredPassword.trim()) + '&callback=' + callbackName;
+            const script = document.createElement('script');
+            script.src = url;
+            script.onerror = function() {
+                delete window[callbackName];
+                alert('Ошибка соединения с сервером');
+            };
+            document.head.appendChild(script);
+        }
+
+        function logout() {
+            clearSession();
+            document.getElementById('loginOverlay').style.display = 'flex';
+            document.getElementById('mainContainer').style.display = 'none';
+            document.getElementById('userInfo').style.display = 'none';
+            document.getElementById('adminSection').style.display = 'none';
+            document.getElementById('workDaySection').style.display = 'none';
+            document.getElementById('passwordInput').value = '';
+            showInspectorsHomes = false;
+            if (inspectorsHomesLayer) inspectorsHomesLayer.removeAll();
+            closeAllMenus();
+        }
+
+        // 🔥 КАРТА И ДАННЫЕ
+        function initMap() {
+            console.log('🟡 Yandex Maps ready');
+            map = new ymaps.Map("map", {
+                center: [55.7558, 37.6173],
+                zoom: 10
+            });
+
+            objectManager = new ymaps.ObjectManager({
+                clusterize: false,
+                gridSize: 64
+            });
+
+            activeObjectsLayer = new ymaps.ObjectManager({
+                clusterize: false,
+                gridSize: 64
+            });
+
+            inspectorsHomesLayer = new ymaps.ObjectManager({
+                clusterize: false,
+                gridSize: 64
+            });
+
+            // 🔥 УСТАНАВЛИВАЕМ НАСТРОЙКИ БАЛЛУНОВ
+            objectManager.objects.options.set({
+                balloonMaxWidth: 300,
+                balloonMinWidth: 250,
+                balloonPanelMaxMapArea: 0
+            });
+            
+            activeObjectsLayer.objects.options.set({
+                balloonMaxWidth: 300,
+                balloonMinWidth: 250,
+                balloonPanelMaxMapArea: 0
+            });
+
+            objectManager.objects.events.add('click', function (e) {
+                const objectId = e.get('objectId');
+                showObjectBalloon(objectId);
+            });
+
+            activeObjectsLayer.objects.events.add('click', function (e) {
+                const objectId = e.get('objectId');
+                showObjectBalloon(objectId);
+            });
+
+            map.geoObjects.add(objectManager);
+            map.geoObjects.add(activeObjectsLayer);
+            map.geoObjects.add(inspectorsHomesLayer);
+            
+            // 🔥 ОБРАБОТЧИКИ ИЗМЕНЕНИЯ МАСШТАБА ДЛЯ АДАПТАЦИИ БАЛЛУНОВ
+            map.events.add('boundschange', function() {
+                const zoom = map.getZoom();
+                updateBalloonSize(zoom);
+            });
+        }
+
+        // 🔥 ФУНКЦИЯ АДАПТАЦИИ РАЗМЕРА БАЛЛУНОВ ПОД МАСШТАБ
+        function updateBalloonSize(zoom) {
+            let balloonWidth = 300;
+            let balloonMinWidth = 250;
+            
+            if (zoom > 15) {
+                balloonWidth = 280;
+                balloonMinWidth = 230;
+            } else if (zoom < 10) {
+                balloonWidth = 320;
+                balloonMinWidth = 270;
+            }
+            
+            objectManager.objects.options.set({
+                balloonMaxWidth: balloonWidth,
+                balloonMinWidth: balloonMinWidth
+            });
+            
+            activeObjectsLayer.objects.options.set({
+                balloonMaxWidth: balloonWidth,
+                balloonMinWidth: balloonMinWidth
+            });
+        }
+
+        function loadData() {
+            if (!currentUser) return;
+            
+            console.log('🟡 Загрузка данных с сервера...');
+            showLoading('Загрузка данных из Google Таблицы...');
+            
+            const callbackName = 'jsonpCallback_' + Date.now();
+            window[callbackName] = function(data) {
+                console.log('🟡 Получены данные от сервера:', data);
+                delete window[callbackName];
+                
+                if (data.success && data.points) {
+                    processServerData(data);
+                    showNotification(`✅ Загружено ${data.points.length} объектов`, 'success');
+                } else {
+                    console.error('❌ Ошибка загрузки:', data);
+                    showError('Ошибка загрузки: ' + (data.error || 'Неизвестная ошибка'));
+                }
+            };
+            
+            const url = SCRIPT_URL + '?action=getData&callback=' + callbackName;
+            
+            console.log('🟡 Запрос к URL:', url);
+            const script = document.createElement('script');
+            script.src = url;
+            
+            script.onerror = function() {
+                console.error('❌ Ошибка загрузки скрипта');
+                delete window[callbackName];
+                showError('Ошибка загрузки данных. Проверьте подключение к интернету.');
+            };
+            
+            document.head.appendChild(script);
+        }
+
+       function processServerData(data) {
+    // 🔥 ВОЗВРАЩАЕМ ОРИГИНАЛЬНЫЕ ID (без преобразования в строки!)
+    objectsData = data.points;
+    
+    window.INSPECTORS_CONFIG = data.inspectorsConfig || {};
+    window.INSPECTOR_HOMES = data.inspectorsHomes || {};
+    availableIcons = data.availableIcons || {};
+    availableColors = data.availableColors || [];
+    filterAccessSettings = data.filterAccessSettings || {};
+    
+    console.log('✅ Загружено объектов:', objectsData.length);
+    console.log('✅ Конфигурация инспекторов:', Object.keys(window.INSPECTORS_CONFIG).length);
+    
+    initInterface();
+    updateMap();
+    updateObjectsList();
+}
+
+        function forceRefreshData() {
+            loadData();
+        }
+
+        // 🔥 ФУНКЦИЯ ДЛЯ СЧЕТЧИКОВ СПИСКОВ
+        function calculateListStats() {
+    const stats = {};
+    const selectedInspectors = getSelectedInspectors(); // 🔥 Получаем выбранных инспекторов
+    
+    objectsData.forEach(obj => {
+        // 🔥 УЧИТЫВАЕМ ТОЛЬКО ОБЪЕКТЫ ВЫБРАННЫХ ИНСПЕКТОРОВ
+        if (selectedInspectors.length > 0 && !selectedInspectors.includes(obj.inspector)) {
+            return; // Пропускаем объекты невыбранных инспекторов
+        }
+        
+        if (!stats[obj.list]) {
+            stats[obj.list] = {
+                total: 0,
+                completed: 0,
+                active: 0
+            };
+        }
+        
+        stats[obj.list].total++;
+        
+        if (obj.exitTime && obj.exitTime !== '') {
+            stats[obj.list].completed++;
+        }
+        if (obj.entryTime && !obj.exitTime) {
+            stats[obj.list].active++;
+        }
+    });
+    
+    return stats;
+}
+
+        function initInterface() {
+    console.log('🟡 ========== НАЧАЛО ИНИЦИАЛИЗАЦИИ ИНТЕРФЕЙСА ==========');
+    
+    const uniqueLists = [...new Set(objectsData.map(obj => obj.list).filter(Boolean))].sort();
+    const inspectorStats = calculateInspectorStats();
+    const listStats = calculateListStats();
+
+    const inspectorsList = document.getElementById('inspectorsList');
+    inspectorsList.innerHTML = '';
+    
+    // 🔥 ВКЛЮЧАЕМ ADMIN ТОЛЬКО ДЛЯ ИМПЕРАТОРА
+    let allSystemInspectors = Object.keys(window.INSPECTORS_CONFIG || {}).filter(inspector => 
+        inspector !== 'Юсупов Артур Русланович'
+    );
+
+    // 🔥 ЕСЛИ ПОЛЬЗОВАТЕЛЬ НЕ ИМПЕРАТОР - ИСКЛЮЧАЕМ ADMIN ИЗ ФИЛЬТРОВ
+    if (userAccessRights !== 'Император') {
+        allSystemInspectors = allSystemInspectors.filter(inspector => inspector !== 'Admin');
+    }
+    
+    allSystemInspectors.forEach(inspector => {
+        const style = getInspectorStyle(inspector);
+        const stats = inspectorStats[inspector] || { total: 0, completed: 0, active: 0 };
+        
+        const hasAccessToObjects = userAccessRights === 'Император' || 
+                                 userAccessRights === 'Администратор' ||
+                                 isSameInspector(inspector, currentUser) ||
+                                 hasFilterAccessToInspector(inspector);
+        
+        if (hasAccessToObjects) {
+            const checkbox = document.createElement('div');
+            checkbox.className = 'checkbox-item';
+            
+            checkbox.innerHTML = `
+                <input type="checkbox" id="insp_${inspector}" onchange="onInspectorChange()" 
+                       ${isSameInspector(inspector, currentUser) ? 'checked' : ''}>
+                <span class="inspector-icon">${style.icon}</span>
+                <span class="color-dot" style="background-color: ${style.color}"></span>
+                <label for="insp_${inspector}">
+                    ${inspector}
+                </label>
+                <span class="inspector-counter ${inspector === 'Admin' ? 'admin' : ''} 
+                      ${style.status !== 'active' ? 'inactive' : ''}">
+                    ${stats.completed}/${stats.total}
+                </span>
+            `;
+            inspectorsList.appendChild(checkbox);
+        }
+    });
+
+    const listsList = document.getElementById('listsList');
+    listsList.innerHTML = '';
+    
+    uniqueLists.forEach(list => {
+        const stats = listStats[list] || { total: 0, completed: 0, active: 0 };
+        const checkbox = document.createElement('div');
+        checkbox.className = 'checkbox-item';
+        checkbox.innerHTML = `
+            <input type="checkbox" id="list_${list}" onchange="onListChange()" checked>
+            <label for="list_${list}">
+                ${list} 
+                <span class="list-counter">(${stats.completed}/${stats.total})</span>
+            </label>
+        `;
+        listsList.appendChild(checkbox);
+    });
+
+     setTimeout(() => {
+        updateInspectorCounters();
+        
+        // 🔥 ЗАГРУЗКА СОХРАНЕННЫХ ФИЛЬТРОВ ИЛИ УСТАНОВКА ПО УМОЛЧАНИЮ
+        if (!loadFilterState()) {
+            resetFiltersToDefault(); // если нет сохраненных - ставим по умолчанию
+        }
+        
+        updateFilters();
+    }, 100);
+        }
+
+        function getInspectorStyle(inspector) {
+            if (!inspector) {
+                return { 
+                    color: '#808080', 
+                    icon: '👨‍💼', 
+                    status: 'active', 
+                    accessRights: 'Инспектор'
+                };
+            }
+            
+            const config = window.INSPECTORS_CONFIG ? window.INSPECTORS_CONFIG[inspector] : null;
+            if (config) {
+                return {
+                    color: config.color || '#808080',
+                    icon: config.icon || '👨‍💼',
+                    status: config.status || 'active',
+                    accessRights: config.accessRights || 'Инспектор'
+                };
+            }
+            
+            return { 
+                color: '#808080', 
+                icon: '👨‍💼', 
+                status: 'active', 
+                accessRights: 'Инспектор'
+            };
+        }
+
+        function calculateInspectorStats(selectedLists = null) {
+            const stats = {};
+            
+            objectsData.forEach(obj => {
+                if (selectedLists && selectedLists.length > 0 && !selectedLists.includes(obj.list)) {
+                    return;
+                }
+                
+                if (!stats[obj.inspector]) {
+                    stats[obj.inspector] = {
+                        total: 0,
+                        completed: 0,
+                        active: 0
+                    };
+                }
+                
+                stats[obj.inspector].total++;
+                
+                if (obj.exitTime && obj.exitTime !== '') {
+                    stats[obj.inspector].completed++;
+                }
+                if (obj.entryTime && !obj.exitTime) {
+                    stats[obj.inspector].active++;
+                }
+            });
+            
+            return stats;
+        }
+
+        function hasFilterAccessToInspector(targetInspector) {
+            if (userAccessRights === 'Император' || userAccessRights === 'Администратор') {
+                return true;
+            }
+            
+            if (isSameInspector(targetInspector, currentUser)) {
+                return true;
+            }
+            
+            if (!currentUser || !filterAccessSettings[currentUser]) {
+                return false;
+            }
+            
+            const userAccess = filterAccessSettings[currentUser];
+            
+            if (userAccess === true) {
+                return true;
+            }
+            
+            if (Array.isArray(userAccess)) {
+                return userAccess.includes(targetInspector);
+            }
+            
+            return false;
+        }
+
+        function isSameInspector(objInspector, userInspector) {
+            if (!objInspector || !userInspector) return false;
+            return objInspector.toLowerCase().trim() === userInspector.toLowerCase().trim();
+        }
+
+        function updateInspectorCounters() {
+            const selectedLists = getSelectedLists();
+            const inspectorStats = calculateInspectorStats(selectedLists.length > 0 ? selectedLists : null);
+            
+            const inspectorCheckboxes = document.querySelectorAll('#inspectorsList input[type="checkbox"]');
+            inspectorCheckboxes.forEach(checkbox => {
+                const inspector = checkbox.id.replace('insp_', '');
+                const stats = inspectorStats[inspector] || { total: 0, completed: 0, active: 0 };
+                const counterElement = checkbox.parentNode.querySelector('.inspector-counter');
+                
+                if (counterElement) {
+                    counterElement.textContent = `${stats.completed}/${stats.total}`;
+                    
+                    if (stats.total > 0 && stats.completed === stats.total) {
+                        counterElement.classList.add('completed');
+                    } else {
+                        counterElement.classList.remove('completed');
+                    }
+                }
+            });
+        }
+
+// 🔥 ДОБАВЛЯЕМ ФУНКЦИЮ ОБНОВЛЕНИЯ СЧЕТЧИКОВ СПИСКОВ
+function updateListCounters() {
+    const listStats = calculateListStats(); // 🔥 Теперь учитывает выбранных инспекторов
+    const listCheckboxes = document.querySelectorAll('#listsList input[type="checkbox"]');
+    
+    listCheckboxes.forEach(checkbox => {
+        const list = checkbox.id.replace('list_', '');
+        const stats = listStats[list] || { total: 0, completed: 0, active: 0 };
+        const counterElement = checkbox.parentNode.querySelector('.list-counter');
+        
+        if (counterElement) {
+            counterElement.textContent = `(${stats.completed}/${stats.total})`;
+        }
+    });
+}
+
+
+
+        // 🔥 ФИЛЬТРАЦИЯ И КАРТА
+        function getSelectedInspectors() {
+            const selected = [];
+            const checkboxes = document.querySelectorAll('#inspectorsList input[type="checkbox"]:checked');
+            checkboxes.forEach(checkbox => {
+                selected.push(checkbox.id.replace('insp_', ''));
+            });
+            return selected;
+        }
+
+        function getSelectedLists() {
+            const selected = [];
+            const checkboxes = document.querySelectorAll('#listsList input[type="checkbox"]:checked');
+            checkboxes.forEach(checkbox => {
+                selected.push(checkbox.id.replace('list_', ''));
+            });
+            return selected;
+        }
+
+        function getFilteredObjects() {
+            const selectedInspectors = getSelectedInspectors();
+            const selectedLists = getSelectedLists();
+            const showHidden = document.getElementById('showHidden').checked;
+            const searchText = document.getElementById('searchInput').value.toLowerCase();
+
+            if (userAccessRights === 'Император' || userAccessRights === 'Администратор') {
+                return objectsData.filter(obj => {
+                    if (selectedLists.length === 0) return false;
+                    if (!selectedLists.includes(obj.list)) return false;
+                    if (selectedInspectors.length > 0 && !selectedInspectors.includes(obj.inspector)) return false;
+                    
+                    if (searchText && 
+                        !obj.id.toString().toLowerCase().includes(searchText) &&
+                        !obj.address.toLowerCase().includes(searchText)) {
+                        return false;
+                    }
+                    
+                    const isCompleted = !!obj.exitTime;
+                    if (!showHidden && isCompleted) {
+                        return false;
+                    }
+                    
+                    return true;
+                });
+            }
+
+            return objectsData.filter(obj => {
+                if (selectedInspectors.length === 0) return false;
+                if (!selectedInspectors.includes(obj.inspector)) return false;
+                if (selectedLists.length === 0) return false;
+                if (!selectedLists.includes(obj.list)) return false;
+                
+                const hasAccessToObject = userAccessRights === 'Император' || 
+                                        userAccessRights === 'Администратор' ||
+                                        isSameInspector(obj.inspector, currentUser) ||
+                                        hasFilterAccessToInspector(obj.inspector);
+                
+                if (!hasAccessToObject) {
+                    return false;
+                }
+                
+                const isCompleted = !!obj.exitTime;
+                if (!showHidden && isCompleted) {
+                    return false;
+                }
+                
+                return true;
+            });
+        }
+
+        function updateMap() {
+            if (objectsData.length === 0) {
+                console.log('❌ Нет данных для отображения на карте');
+                return;
+            }
+
+            const filteredObjects = getFilteredObjects();
+            console.log('🟡 Обновление карты с', filteredObjects.length, 'объектами');
+            
+            objectManager.removeAll();
+            activeObjectsLayer.removeAll();
+
+            const newObjects = filteredObjects.filter(obj => {
+                const isNew = !obj.entryTime && !obj.exitTime;
+                return isNew;
+            });
+
+            const activeObjects = filteredObjects.filter(obj => {
+                const isActive = obj.entryTime && !obj.exitTime;
+                return isActive;
+            });
+
+            const completedObjects = filteredObjects.filter(obj => {
+                const isCompleted = !!obj.exitTime;
+                return isCompleted && document.getElementById('showHidden').checked;
+            });
+
+            console.log('🟡 Статусы объектов после фильтрации:', {
+                new: newObjects.length,
+                active: activeObjects.length,
+                completed: completedObjects.length,
+                total: filteredObjects.length
+            });
+
+            // Новые точки
+            const newFeatures = newObjects.map(obj => {
+                const style = getInspectorStyle(obj.inspector);
+                const isImperial = obj.inspector === 'Admin' || 
+                                 (window.INSPECTORS_CONFIG[obj.inspector] && 
+                                  window.INSPECTORS_CONFIG[obj.inspector].accessRights === 'Император');
+                const markerType = isImperial ? 'islands#blueStarIcon' : 'islands#dotIcon';
+                
+                return {
+                    type: 'Feature',
+                    id: obj.id,
+                    geometry: {
+                        type: 'Point',
+                        coordinates: [parseFloat(obj.latitude), parseFloat(obj.longitude)]
+                    },
+                    properties: {
+                        hintContent: `🟡 Точка №${obj.id} (${obj.list || 'Без списка'})`,
+                        balloonContent: getBalloonContent(obj, style.icon),
+                        inspector: obj.inspector,
+                        list: obj.list,
+                        address: obj.address,
+                        checklistLink: obj.checklistLink,
+                        yandexDiskLink: obj.yandexDiskLink
+                    },
+                    options: {
+                        preset: markerType,
+                        iconColor: style.status === 'active' ? style.color : '#808080',
+                        iconSize: [30, 30]
+                    }
+                };
+            });
+
+            // Активные точки
+            const activeFeatures = activeObjects.map(obj => {
+                const style = getInspectorStyle(obj.inspector);
+
+                return {
+                    type: 'Feature',
+                    id: obj.id,
+                    geometry: {
+                        type: 'Point',
+                        coordinates: [parseFloat(obj.latitude), parseFloat(obj.longitude)]
+                    },
+                    properties: {
+                        hintContent: `🔵 АКТИВНА Точка №${obj.id} (${obj.list || 'Без списка'})`,
+                        balloonContent: getBalloonContent(obj, style.icon),
+                        inspector: obj.inspector,
+                        list: obj.list,
+                        address: obj.address,
+                        checklistLink: obj.checklistLink,
+                        yandexDiskLink: obj.yandexDiskLink
+                    },
+                    options: {
+                        preset: 'islands#circleIcon',
+                        iconColor: style.color,
+                        iconSize: [50, 50]
+                    }
+                };
+            });
+
+            // Выполненные точки
+            const completedFeatures = completedObjects.map(obj => {
+                const style = getInspectorStyle(obj.inspector);
+
+                return {
+                    type: 'Feature',
+                    id: obj.id,
+                    geometry: {
+                        type: 'Point',
+                        coordinates: [parseFloat(obj.latitude), parseFloat(obj.longitude)]
+                    },
+                    properties: {
+                        hintContent: `✅ ВЫПОЛНЕНА Точка №${obj.id} (${obj.list || 'Без списка'})`,
+                        balloonContent: getBalloonContent(obj, style.icon),
+                        inspector: obj.inspector,
+                        list: obj.list,
+                        address: obj.address,
+                        checklistLink: obj.checklistLink,
+                        yandexDiskLink: obj.yandexDiskLink
+                    },
+                    options: {
+                        preset: 'islands#blueMedicalIcon',
+                        iconColor: style.color,
+                        iconSize: [30, 30]
+                    }
+                };
+            });
+
+            if (newFeatures.length > 0 || completedFeatures.length > 0) {
+                objectManager.add({
+                    type: 'FeatureCollection',
+                    features: [...newFeatures, ...completedFeatures]
+                });
+            }
+
+            if (activeFeatures.length > 0) {
+                activeObjectsLayer.add({
+                    type: 'FeatureCollection',
+                    features: activeFeatures
+                });
+            }
+
+            updateStats(filteredObjects);
+            updateInspectorCounters();
+            
+            if (document.getElementById('objects-tab').classList.contains('active')) {
+                updateObjectsList();
+            }
+        }
+
+        // 🔥 УЛУЧШЕННОЕ ТОЧЕЧНОЕ ОБНОВЛЕНИЕ КАРТЫ - ИСПРАВЛЕННАЯ ВЕРСИЯ
+function updateSinglePointOnMap(objectId, newStatus) {
+    const object = objectsData.find(obj => obj.id == objectId); // 🔥 ИСПРАВЛЕНО: == вместо ===
+    if (!object) return;
+
+    console.log(`🔄 Точечное обновление точки ${objectId} -> ${newStatus}`);
+
+    // 🔥 УДАЛЯЕМ ИЗ ВСЕХ СЛОЕВ СРАЗУ
+    objectManager.remove(objectId);
+    activeObjectsLayer.remove(objectId);
+
+    const style = getInspectorStyle(object.inspector);
+    let feature;
+
+    if (newStatus === 'active') {
+        // 🔵 АКТИВНАЯ ТОЧКА - БОЛЬШОЙ КРУЖОК
+        feature = {
+            type: 'Feature',
+            id: object.id,
+            geometry: {
+                type: 'Point',
+                coordinates: [parseFloat(object.latitude), parseFloat(object.longitude)]
+            },
+            properties: {
+                hintContent: `🔵 АКТИВНА Точка №${object.id} (${object.list || 'Без списка'})`,
+                balloonContent: getBalloonContent(object, style.icon),
+                inspector: object.inspector,
+                list: object.list,
+                address: object.address,
+                checklistLink: object.checklistLink,
+                yandexDiskLink: object.yandexDiskLink
+            },
+            options: {
+                preset: 'islands#circleIcon',
+                iconColor: style.color,
+                iconSize: [50, 50]
+            }
+        };
+        activeObjectsLayer.add({ type: 'FeatureCollection', features: [feature] });
+        
+    } else if (newStatus === 'completed') {
+        // ✅ ВЫПОЛНЕННАЯ ТОЧКА - МЕДИЦИНСКИЙ КРЕСТИК
+        feature = {
+            type: 'Feature',
+            id: object.id,
+            geometry: {
+                type: 'Point',
+                coordinates: [parseFloat(object.latitude), parseFloat(object.longitude)]
+            },
+            properties: {
+                hintContent: `✅ ВЫПОЛНЕНА Точка №${object.id} (${object.list || 'Без списка'})`,
+                balloonContent: getBalloonContent(object, style.icon),
+                inspector: object.inspector,
+                list: object.list,
+                address: object.address,
+                checklistLink: object.checklistLink,
+                yandexDiskLink: object.yandexDiskLink
+            },
+            options: {
+                preset: 'islands#blueMedicalIcon',
+                iconColor: style.color,
+                iconSize: [30, 30]
+            }
+        };
+        objectManager.add({ type: 'FeatureCollection', features: [feature] });
+        
+    } else if (newStatus === 'new') {
+        // 🟡 НОВАЯ ТОЧКА - СТАНДАРТНАЯ МЕТКА
+        const isImperial = object.inspector === 'Admin' || 
+                         (window.INSPECTORS_CONFIG[object.inspector] && 
+                          window.INSPECTORS_CONFIG[object.inspector].accessRights === 'Император');
+        const markerType = isImperial ? 'islands#blueStarIcon' : 'islands#dotIcon';
+        
+        feature = {
+            type: 'Feature',
+            id: object.id,
+            geometry: {
+                type: 'Point',
+                coordinates: [parseFloat(object.latitude), parseFloat(object.longitude)]
+            },
+            properties: {
+                hintContent: `🟡 Точка №${object.id} (${object.list || 'Без списка'})`,
+                balloonContent: getBalloonContent(object, style.icon),
+                inspector: object.inspector,
+                list: object.list,
+                address: object.address,
+                checklistLink: object.checklistLink,
+                yandexDiskLink: object.yandexDiskLink
+            },
+            options: {
+                preset: markerType,
+                iconColor: style.status === 'active' ? style.color : '#808080',
+                iconSize: [30, 30]
+            }
+        };
+        objectManager.add({ type: 'FeatureCollection', features: [feature] });
+    }
+
+    console.log('✅ Точечное обновление завершено:', objectId, newStatus);
+    
+    // 🔥 ОБНОВЛЯЕМ БАЛЛУН ЕСЛИ ОН ОТКРЫТ
+    setTimeout(() => {
+        const activeBalloon = objectManager.objects.balloon.getData() || activeObjectsLayer.objects.balloon.getData();
+        if (activeBalloon && activeBalloon.feature.id == objectId) { // 🔥 ИСПРАВЛЕНО: == вместо ===
+            showObjectBalloon(objectId);
+        }
+    }, 100);
+}
+
+        function showObjectBalloon(objectId) {
+            const object = objectManager.objects.getById(objectId) || activeObjectsLayer.objects.getById(objectId);
+            if (object) {
+                if (objectManager.objects.getById(objectId)) {
+                    objectManager.objects.balloon.open(objectId);
+                } else {
+                    activeObjectsLayer.objects.balloon.open(objectId);
+                }
+            }
+        }
+
+        function getBalloonContent(obj, icon) {
+            const isNew = !obj.entryTime && !obj.exitTime;
+            const isActive = obj.entryTime && !obj.exitTime;
+            const isCompleted = !!obj.exitTime;
+            
+            let statusBadge;
+            if (isCompleted) {
+                statusBadge = '<span class="status-badge status-completed">✅ ВЫПОЛНЕНО</span>';
+            } else if (isActive) {
+                statusBadge = '<span class="status-badge status-active">🔵 АКТИВНА</span>';
+            } else {
+                statusBadge = '<span class="status-badge status-new">🆕 НОВАЯ</span>';
+            }
+
+            const coordinates = `${obj.latitude}, ${obj.longitude}`;
+            
+            const checklistButton = obj.checklistLink ? 
+                `<a href="${obj.checklistLink}" target="_blank" class="checklist-btn">📋 Чек-лист</a>` : '';
+
+            const yandexDiskButton = obj.yandexDiskLink ? 
+                `<a href="${obj.yandexDiskLink}" target="_blank" class="yandex-disk-btn">📁 Яндекс Диск</a>` : '';
+
+            const canMarkEntryExit = (userAccessRights === 'Император' || userAccessRights === 'Администратор') || 
+                                   isSameInspector(obj.inspector, currentUser);
+
+            let entryExitButtons = '';
+            let entryWarning = '';
+            
+            if (!isCompleted) {
+                if (isNew && canMarkEntryExit) {
+                    const canEnter = canInspectorEnterObject(obj.inspector, obj.id);
+                    
+                    if (canEnter.canEnter) {
+                        entryExitButtons = `
+                            <div class="entry-exit-buttons">
+                                <button class="entry-btn" onclick="markEntry(${obj.id})">🚪 Вход</button>
+                            </div>
+                        `;
+                    } else {
+                        entryExitButtons = `
+                            <div class="entry-exit-buttons">
+                                <button class="entry-btn" disabled>🚪 Вход</button>
+                            </div>
+                        `;
+                        entryWarning = `<div class="entry-warning">${canEnter.message}</div>`;
+                        
+                        if (canEnter.activeObjectId) {
+                            entryWarning += `<div class="entry-warning" style="margin-top: 5px; cursor: pointer;" onclick="map.setCenter([${objectsData.find(o => o.id == canEnter.activeObjectId).latitude}, ${objectsData.find(o => o.id == canEnter.activeObjectId).longitude}], 17)">📍 Перейти к активному объекту ${canEnter.activeObjectId}</div>`;
+                        }
+                    }
+                } else if (isActive && canMarkEntryExit) {
+                    entryExitButtons = `
+                        <div class="entry-exit-buttons">
+                            <button class="exit-btn" onclick="markExit(${obj.id})">🚪 Выход</button>
+                        </div>
+                    `;
+                    
+                    if (userAccessRights === 'Император' || userAccessRights === 'Администратор') {
+                        entryExitButtons += `
+                            <div class="entry-exit-buttons">
+                                <button class="cancel-entry-btn" onclick="cancelEntry(${obj.id})">❌ Отменить вход</button>
+                            </div>
+                        `;
+                    }
+                } else if (!canMarkEntryExit) {
+                    entryExitButtons = `
+                        <div style="margin-top: 10px; padding: 8px; background: #f8d7da; color: #721c24; border-radius: 4px; font-size: 12px;">
+                            ⚠️ Доступно только инспектору: ${obj.inspector}
+                        </div>
+                    `;
+                }
+            } else {
+                entryExitButtons = `
+                    <div style="color: #999; text-align: center; margin-top: 10px;">
+                        🚫 Действия недоступны
+                    </div>
+                `;
+            }
+
+            const reassignSelect = (userAccessRights === 'Император' || userAccessRights === 'Администратор' && !isCompleted) ? `
+                <div style="margin-top: 10px;">
+                    <label><strong>🔄 Переназначить инспектора:</strong></label>
+                    <select class="reassign-select" onchange="reassignInspector(${obj.id}, this.value)">
+                        <option value="">-- Выберите инспектора --</option>
+                        ${Object.keys(window.INSPECTOR_HOMES || {}).map(inspector => {
+                            const style = getInspectorStyle(inspector);
+                            const statusText = style.status !== 'active' ? ` (${getStatusText(style.status)})` : '';
+                            const isCurrent = obj.inspector === inspector;
+                            return `<option value="${inspector}" ${isCurrent ? 'selected' : ''} ${style.status !== 'active' ? 'disabled' : ''}>
+                                ${style.icon} ${inspector}${statusText} ${isCurrent ? ' ← текущий' : ''}
+                            </option>`;
+                        }).join('')}
+                    </select>
+                </div>
+            ` : '';
+
+            return `
+                <div class="balloon-content">
+                    <h3>${icon} Точка №${obj.id} (${obj.list || 'Без списка'})</h3>
+                    <p><strong>Адрес:</strong> ${obj.address}</p>
+                    <p><strong>Инспектор:</strong> ${obj.inspector || 'Не назначен'}</p>
+                    ${statusBadge}
+                    
+                    <div class="button-group">
+                        <button class="coordinates-btn" onclick="copyCoordinates('${coordinates}')">📋 Координаты</button>
+                        ${checklistButton}
+                        ${yandexDiskButton}
+                    </div>
+
+                    ${entryExitButtons}
+                    ${entryWarning}
+                    ${reassignSelect}
+                </div>
+            `;
+        }
+
+        function checkInspectorActiveObject(inspector) {
+            if (!inspector) return null;
+            
+            const activeObject = objectsData.find(obj => 
+                obj.inspector === inspector && 
+                obj.entryTime && 
+                !obj.exitTime
+            );
+            
+            return activeObject;
+        }
+
+        function canInspectorEnterObject(inspector, objectId) {
+            if (userAccessRights === 'Император' || userAccessRights === 'Администратор') {
+                return { canEnter: true };
+            }
+            
+            const activeObject = checkInspectorActiveObject(inspector);
+            
+            if (activeObject) {
+                if (activeObject.id == objectId) {
+                    return { canEnter: false, message: 'Вы уже находитесь на этом объекте' };
+                } else {
+                    return { 
+                        canEnter: false, 
+                        message: `Нельзя войти на объект ${objectId}. Сначала завершите объект ${activeObject.id}`,
+                        activeObjectId: activeObject.id
+                    };
+                }
+            }
+            
+            return { canEnter: true };
+        }
+
+        function getStatusText(status) {
+            switch(status) {
+                case 'active': return '🟢 Активен';
+                case 'vacation': return '🏖️ В отпуске';
+                case 'sick': return '🤒 На больничном';
+                default: return '❓ Неизвестно';
+            }
+        }
+
+        function copyCoordinates(coordinates) {
+            navigator.clipboard.writeText(coordinates).then(() => {
+                showNotification('✅ Координаты скопированы: ' + coordinates, 'success');
+            }).catch(() => {
+                const textArea = document.createElement('textarea');
+                textArea.value = coordinates;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showNotification('✅ Координаты скопированы: ' + coordinates, 'success');
+            });
+        }
+
+        // 🔥 РАБОТА С ТОЧКАМИ - УЛУЧШЕННАЯ ВЕРСИЯ
+        function markEntry(objectId) {
+    const object = objectsData.find(obj => obj.id == objectId); // 🔥 ИСПРАВЛЕНО: == вместо ===
+    if (!object) {
+        showNotification('❌ Объект не найден', 'error');
+        return;
+    }
+    
+    const canMarkEntryExit = (userAccessRights === 'Император' || userAccessRights === 'Администратор') || 
+                           isSameInspector(object.inspector, currentUser);
+    
+    if (!canMarkEntryExit) {
+        showNotification('❌ Недостаточно прав для отметки входа на чужой объект', 'error');
+        return;
+    }
+
+    if (userAccessRights === 'Инспектор') {
+        const canEnter = canInspectorEnterObject(currentUser, objectId);
+        if (!canEnter.canEnter) {
+            showNotification('❌ ' + canEnter.message, 'error');
+            if (canEnter.activeObjectId) {
+                setTimeout(() => {
+                    const activeObj = objectsData.find(o => o.id == canEnter.activeObjectId); // 🔥 ИСПРАВЛЕНО: == вместо ===
+                    if (activeObj) {
+                        map.setCenter([parseFloat(activeObj.latitude), parseFloat(activeObj.longitude)], 17);
+                        showObjectBalloon(activeObj.id);
+                    }
+                }, 1000);
+            }
+            return;
+        }
+    }
+
+    performMarkEntry(objectId);
+}
+
+        function markExit(objectId) {
+    const object = objectsData.find(obj => obj.id == objectId); // 🔥 ИСПРАВЛЕНО: == вместо ===
+    if (!object) {
+        showNotification('❌ Объект не найден', 'error');
+        return;
+    }
+    
+    const canMarkEntryExit = (userAccessRights === 'Император' || userAccessRights === 'Администратор') || 
+                           isSameInspector(object.inspector, currentUser);
+    
+    if (!canMarkEntryExit) {
+        showNotification('❌ Недостаточно прав для отметки выхода на чужой объект', 'error');
+        return;
+    }
+
+    performMarkExit(objectId);
+}
+
+       function performMarkEntry(objectId) {
+    showNotification('🔄 Отмечаем вход...', 'success');
+    
+    const callbackName = 'entryCallback_' + Date.now();
+    
+    const cleanupCallback = function() {
+        setTimeout(() => {
+            if (window[callbackName]) {
+                delete window[callbackName];
+            }
+        }, 10000);
+    };
+    
+    window[callbackName] = function(result) {
+        cleanupCallback();
+        if (result.success && result.updated) {
+            showNotification(`✅ Вход отмечен для точки ${objectId}`, 'success');
+            
+            // 🔥 МГНОВЕННОЕ ОБНОВЛЕНИЕ КАРТЫ И ДАННЫХ
+            const object = objectsData.find(obj => obj.id == objectId); // 🔥 ИСПРАВЛЕНО: == вместо ===
+            if (object) {
+                object.entryTime = new Date().toISOString();
+                updateSinglePointOnMap(objectId, 'active');
+            }
+            
+            // Обновляем данные в фоне
+            setTimeout(() => loadData(), 2000);
+        } else {
+            showNotification('❌ Ошибка: ' + (result.message || 'Не удалось отметить вход'), 'error');
+        }
+    };
+    
+    const url = `${SCRIPT_URL}?action=entry&objectId=${objectId}&callback=${callbackName}`;
+    const script = document.createElement('script');
+    script.src = url;
+    script.onerror = function() {
+        cleanupCallback();
+        showNotification('❌ Ошибка соединения с сервером', 'error');
+    };
+    document.head.appendChild(script);
+    cleanupCallback();
+}
+
+       function performMarkExit(objectId) {
+    showNotification('🔄 Отмечаем выход...', 'success');
+    
+    const callbackName = 'exitCallback_' + Date.now();
+    
+    const cleanupCallback = function() {
+        setTimeout(() => {
+            if (window[callbackName]) {
+                delete window[callbackName];
+            }
+        }, 15000);
+    };
+    
+    window[callbackName] = function(result) {
+        cleanupCallback();
+        console.log('🟡 Ответ от сервера при выходе:', result);
+        
+        if (result.success && result.updated) {
+            showNotification(`✅ Выход отмечен и точка ${objectId} выполнена`, 'success');
+            
+            // 🔥 МГНОВЕННОЕ ОБНОВЛЕНИЕ КАРТЫ И ДАННЫХ
+            const object = objectsData.find(obj => obj.id == objectId); // 🔥 ИСПРАВЛЕНО: == вместо ===
+            if (object) {
+                object.exitTime = new Date().toISOString();
+                updateSinglePointOnMap(objectId, 'completed');
+            }
+            
+            // Обновляем данные в фоне
+            setTimeout(() => loadData(), 2000);
+            
+        } else {
+            showNotification('❌ Ошибка: ' + (result.message || 'Не удалось отметить выход'), 'error');
+            console.error('❌ Ошибка при выходе:', result);
+        }
+    };
+    
+    const timestamp = Date.now();
+    const random = Math.random().toString(36).substring(7);
+    const url = `${SCRIPT_URL}?action=exit&objectId=${objectId}&_=${timestamp}&r=${random}&callback=${callbackName}`;
+    
+    console.log('🟡 Отправляем запрос на выход:', url);
+    const script = document.createElement('script');
+    script.src = url;
+    script.onerror = function() {
+        cleanupCallback();
+        showNotification('❌ Ошибка соединения с сервером', 'error');
+    };
+    document.head.appendChild(script);
+    cleanupCallback();
+}
+
+       function cancelEntry(objectId) {
+    if (!(userAccessRights === 'Император' || userAccessRights === 'Администратор')) {
+        showNotification('❌ Только администратор может отменять вход', 'error');
+        return;
+    }
+    
+    const object = objectsData.find(obj => obj.id == objectId); // 🔥 ИСПРАВЛЕНО: == вместо ===
+    if (!object) {
+        showNotification('❌ Объект не найден', 'error');
+        return;
+    }
+    
+    if (!object.entryTime || object.exitTime) {
+        showNotification('❌ Объект не находится в активном статусе', 'error');
+        return;
+    }
+    
+    if (!confirm(`Отменить вход на объект ${objectId}? Объект вернется в статус "Новая".`)) {
+        return;
+    }
+    
+    showNotification('🔄 Отменяем вход...', 'success');
+    
+    const callbackName = 'cancelEntryCallback_' + Date.now();
+    
+    const cleanupCallback = function() {
+        setTimeout(() => {
+            if (window[callbackName]) {
+                delete window[callbackName];
+            }
+        }, 10000);
+    };
+    
+    window[callbackName] = function(result) {
+        cleanupCallback();
+        if (result.success && result.updated) {
+            showNotification(`✅ Вход отменен для точки ${objectId}`, 'success');
+            
+            // 🔥 МГНОВЕННОЕ ОБНОВЛЕНИЕ КАРТЫ
+            const object = objectsData.find(obj => obj.id == objectId); // 🔥 ИСПРАВЛЕНО: == вместо ===
+            if (object) {
+                object.entryTime = '';
+                updateSinglePointOnMap(objectId, 'new');
+            }
+            
+            loadData();
+        } else {
+            showNotification('❌ Ошибка: ' + (result.message || 'Не удалось отменить вход'), 'error');
+        }
+    };
+    
+    const url = `${SCRIPT_URL}?action=cancelEntry&objectId=${objectId}&callback=${callbackName}`;
+    const script = document.createElement('script');
+    script.src = url;
+    script.onerror = function() {
+        cleanupCallback();
+        showNotification('❌ Ошибка соединения с сервером', 'error');
+    };
+    document.head.appendChild(script);
+    cleanupCallback();
+}
+
+       // 🔥 ПЕРЕРАСПРЕДЕЛЕНИЕ ИНСПЕКТОРА - УЛУЧШЕННАЯ ВЕРСИЯ
+function reassignInspector(objectId, newInspector) {
+    if (!(userAccessRights === 'Император' || userAccessRights === 'Администратор')) return;
+    if (!newInspector) return;
+    
+    console.log('🟡 Переназначение:', objectId, '→', newInspector);
+    
+    // 🔥 ЗАКРЫВАЕМ БАЛЛУН ПЕРЕД ВЫПОЛНЕНИЕМ ДЕЙСТВИЯ
+    objectManager.objects.balloon.close();
+    activeObjectsLayer.objects.balloon.close();
+    
+    const callbackName = 'reassignCallback_' + Date.now();
+    
+    const cleanupCallback = function() {
+        setTimeout(() => {
+            if (window[callbackName]) {
+                delete window[callbackName];
+            }
+        }, 10000);
+    };
+    
+    window[callbackName] = function(result) {
+        cleanupCallback();
+        if (result.success) {
+            showNotification(`✅ Точка ${objectId} переназначена ${newInspector}`, 'success');
+            
+            // 🔥 МГНОВЕННОЕ ОБНОВЛЕНИЕ КАРТЫ
+            const object = objectsData.find(obj => obj.id == objectId); // 🔥 ИСПРАВЛЕНО: == вместо ===
+            if (object) {
+                object.inspector = newInspector;
+                const isActive = object.entryTime && !object.exitTime;
+                updateSinglePointOnMap(objectId, isActive ? 'active' : 'new');
+            }
+            
+            // 🔥 АВТОМАТИЧЕСКОЕ ОБНОВЛЕНИЕ ФИЛЬТРОВ ЧЕРЕЗ 3 СЕКУНДЫ
+            setTimeout(() => {
+                // Скрываем все точки
+                deselectAllLists();
+                
+                // Мгновенно показываем все точки
+                setTimeout(() => {
+                    selectAllLists();
+                    updateMap();
+                }, 100);
+                
+                showNotification('🔄 Обновление фильтров для отображения изменений', 'success');
+            }, 3000);
+            
+        } else {
+            showNotification('❌ Ошибка переназначения: ' + result.message, 'error');
+        }
+    };
+    
+    const url = `${SCRIPT_URL}?action=reassign&objectId=${objectId}&newInspector=${encodeURIComponent(newInspector)}&callback=${callbackName}`;
+    const script = document.createElement('script');
+    script.src = url;
+    
+    script.onerror = function() {
+        cleanupCallback();
+        showNotification('❌ Ошибка соединения с сервером', 'error');
+    };
+    
+    document.head.appendChild(script);
+    cleanupCallback();
+}
+
+        // 🔥 РАБОЧИЙ ДЕНЬ
+        function checkWorkDayStatus() {
+            if (userAccessRights === 'Император' || userAccessRights === 'Администратор') return;
+            
+            const localStatus = getWorkDayStatus();
+            if (localStatus.isOpen) {
+                console.log('🔄 Восстанавливаем локальный статус рабочего дня: открыт');
+                isWorkDayOpen = true;
+                updateWorkDayButtons();
+                return;
+            }
+            
+            const callbackName = 'checkWorkDayCallback_' + Date.now();
+            
+            const cleanupCallback = function() {
+                setTimeout(() => {
+                    if (window[callbackName]) {
+                        delete window[callbackName];
+                    }
+                }, 10000);
+            };
+            
+            window[callbackName] = function(result) {
+                cleanupCallback();
+                if (result.success) {
+                    isWorkDayOpen = result.isWorkDayOpen;
+                    
+                    if (isWorkDayOpen) {
+                        saveWorkDayStatus(true);
+                    } else {
+                        saveWorkDayStatus(false);
+                    }
+                    
+                    updateWorkDayButtons();
+                    showNotification(isWorkDayOpen ? '🟢 Рабочий день открыт' : '🔴 Рабочий день закрыт', 'success');
+                }
+            };
+            
+            const url = `${SCRIPT_URL}?action=checkWorkDay&inspector=${encodeURIComponent(currentUser)}&callback=${callbackName}`;
+            const script = document.createElement('script');
+            script.src = url;
+            script.onerror = function() {
+                cleanupCallback();
+            };
+            document.head.appendChild(script);
+            cleanupCallback();
+        }
+
+       function updateWorkDayButtons() {
+    const openBtn = document.getElementById('openDayBtn');
+    const closeBtn = document.getElementById('closeDayBtn');
+    const indicator = document.getElementById('workDayIndicator');
+    
+    if (!openBtn || !closeBtn || !indicator) return;
+    
+    if (isWorkDayOpen) {
+        // 🔵 День открыт
+        openBtn.disabled = true;
+        closeBtn.disabled = false;
+        
+        const localStatus = getWorkDayStatus();
+        let statusText = 'Статус: День открыт';
+        
+        if (localStatus.startTime) {
+            const startDate = new Date(localStatus.startTime);
+            const timeString = startDate.toLocaleTimeString('ru-RU', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+            statusText = `Статус: День открыт (с ${timeString})`;
+        }
+        
+        indicator.textContent = statusText;
+        indicator.className = 'work-day-indicator open';
+        
+    } else {
+        // 🔴 День закрыт
+        openBtn.disabled = false;
+        closeBtn.disabled = true;
+        indicator.textContent = 'Статус: День закрыт';
+        indicator.className = 'work-day-indicator closed';
+    }
+}
+
+        function startWorkDay() {
+            if (userAccessRights === 'Император' || userAccessRights === 'Администратор') {
+                showNotification('❌ Администратор не может открывать рабочий день', 'error');
+                return;
+            }
+            
+            if (isWorkDayOpen) {
+                showNotification('ℹ️ Рабочий день уже открыт', 'success');
+                return;
+            }
+            
+            if (!navigator.geolocation) {
+                showNotification('❌ Геолокация не поддерживается браузером', 'error');
+                return;
+            }
+
+            showNotification('🔄 Открываем рабочий день...', 'success');
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const coords = `${position.coords.latitude}, ${position.coords.longitude}`;
+                    const startTime = new Date().toISOString();
+                    
+                    const callbackName = 'startWorkDayCallback_' + Date.now();
+                    
+                    const cleanupCallback = function() {
+                        setTimeout(() => {
+                            if (window[callbackName]) {
+                                delete window[callbackName];
+                            }
+                        }, 10000);
+                    };
+                    
+                    window[callbackName] = function(result) {
+                        cleanupCallback();
+                        if (result.success) {
+                            isWorkDayOpen = true;
+                            
+                            saveWorkDayStatus(true, startTime);
+                            
+                            updateWorkDayButtons();
+                            showNotification(`✅ Рабочий день открыт!`, 'success');
+                        } else {
+                            showNotification('❌ Ошибка: ' + result.message, 'error');
+                        }
+                    };
+                    
+                    const url = `${SCRIPT_URL}?action=startWorkDay&inspector=${encodeURIComponent(currentUser)}&coords=${encodeURIComponent(coords)}&callback=${callbackName}`;
+                    const script = document.createElement('script');
+                    script.src = url;
+                    script.onerror = function() {
+                        cleanupCallback();
+                        showNotification('❌ Ошибка соединения с сервером', 'error');
+                    };
+                    document.head.appendChild(script);
+                    cleanupCallback();
+                },
+                (error) => {
+                    showNotification('❌ Не удалось получить местоположение', 'error');
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 60000
+                }
+            );
+        }
+
+        function endWorkDay() {
+            if (userAccessRights === 'Император' || userAccessRights === 'Администратор') {
+                showNotification('❌ Администратор не может закрывать рабочий день', 'error');
+                return;
+            }
+            
+            if (!isWorkDayOpen) {
+                showNotification('ℹ️ Рабочий день уже закрыт', 'success');
+                return;
+            }
+            
+            if (!navigator.geolocation) {
+                showNotification('❌ Геолокация не поддерживается браузером', 'error');
+                return;
+            }
+
+            showNotification('🔄 Закрываем рабочий день...', 'success');
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const coords = `${position.coords.latitude}, ${position.coords.longitude}`;
+                    
+                    const callbackName = 'endWorkDayCallback_' + Date.now();
+                    
+                    const cleanupCallback = function() {
+                        setTimeout(() => {
+                            if (window[callbackName]) {
+                                delete window[callbackName];
+                            }
+                        }, 10000);
+                    };
+                    
+                    window[callbackName] = function(result) {
+                        cleanupCallback();
+                        if (result.success) {
+                            isWorkDayOpen = false;
+                            
+                            saveWorkDayStatus(false);
+                            
+                            updateWorkDayButtons();
+                            showNotification(`✅ Рабочий день закрыт!`, 'success');
+                        } else {
+                            showNotification('❌ Ошибка: ' + result.message, 'error');
+                        }
+                    };
+                    
+                    const url = `${SCRIPT_URL}?action=endWorkDay&inspector=${encodeURIComponent(currentUser)}&coords=${encodeURIComponent(coords)}&callback=${callbackName}`;
+                    const script = document.createElement('script');
+                    script.src = url;
+                    script.onerror = function() {
+                        cleanupCallback();
+                        showNotification('❌ Ошибка соединения с сервером', 'error');
+                    };
+                    document.head.appendChild(script);
+                    cleanupCallback();
+                },
+                (error) => {
+                    showNotification('❌ Не удалось получить местоположение', 'error');
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 60000
+                }
+            );
+        }
+
+        // 🔥 АДМИНИСТРАТИВНЫЕ ФУНКЦИИ
+        function toggleInspectorsHomes() {
+            showInspectorsHomes = !showInspectorsHomes;
+            updateInspectorsHomesLayer();
+            showNotification(showInspectorsHomes ? '🏠 Дома инспекторов показаны' : '🏠 Дома инспекторов скрыты', 'success');
+        }
+
+        function updateInspectorsHomesLayer() {
+            inspectorsHomesLayer.removeAll();
+            
+            if (showInspectorsHomes && (userAccessRights === 'Император' || userAccessRights === 'Администратор')) {
+                const homeFeatures = Object.keys(window.INSPECTOR_HOMES || {}).map(inspector => {
+                    const home = window.INSPECTOR_HOMES[inspector];
+                    const style = getInspectorStyle(inspector);
+                    
+                    return {
+                        type: 'Feature',
+                        id: 'home_' + inspector,
+                        geometry: {
+                            type: 'Point',
+                            coordinates: [home.lat, home.lon]
+                        },
+                        properties: {
+                            hintContent: `🏠 ${inspector}`,
+                            balloonContent: `
+                                <div style="padding: 10px; min-width: 250px;">
+                                    <h3>🏠 ${inspector}</h3>
+                                    <p><strong>Адрес:</strong> ${home.address}</p>
+                                    <p><strong>Координаты:</strong> ${home.lat}, ${home.lon}</p>
+                                    <p><strong>Статус:</strong> ${getStatusText(style.status)}</p>
+                                </div>
+                            `
+                        },
+                        options: {
+                            preset: 'islands#blueHomeIcon',
+                            iconColor: style.status === 'active' ? style.color : '#808080'
+                        }
+                    };
+                });
+
+                inspectorsHomesLayer.add({
+                    type: 'FeatureCollection',
+                    features: homeFeatures
+                });
+            }
+        }
+
+        // 🔥 УПРАВЛЕНИЕ МЕНЮ
+        function closeAllMenus() {
+            document.getElementById('filterAccessMenu').style.display = 'none';
+            document.getElementById('inspectorManagementMenu').style.display = 'none';
+            activeMenu = null;
+        }
+
+        function toggleInspectorsManagement() {
+            const menu = document.getElementById('inspectorManagementMenu');
+            if (menu.style.display === 'flex') {
+                menu.style.display = 'none';
+                activeMenu = null;
+            } else {
+                closeAllMenus();
+                menu.style.display = 'flex';
+                activeMenu = 'management';
+                updateInspectorManagementContent();
+            }
+        }
+
+        function toggleFilterAccessMenu() {
+            const menu = document.getElementById('filterAccessMenu');
+            if (menu.style.display === 'flex') {
+                menu.style.display = 'none';
+                activeMenu = null;
+            } else {
+                closeAllMenus();
+                menu.style.display = 'flex';
+                activeMenu = 'access';
+                updateFilterAccessContent();
+            }
+        }
+
+        function closeInspectorManagement() {
+            document.getElementById('inspectorManagementMenu').style.display = 'none';
+            activeMenu = null;
+        }
+
+        function closeFilterAccessMenu() {
+            document.getElementById('filterAccessMenu').style.display = 'none';
+            activeMenu = null;
+        }
+
+        // 🔥 УПРАВЛЕНИЕ ИНСПЕКТОРАМИ - УЛУЧШЕННАЯ ВЕРСИЯ
+        function updateInspectorManagementContent() {
+            const managementContent = document.getElementById('inspectorManagementContent');
+            managementContent.innerHTML = '';
+            
+            const inspectors = Object.keys(window.INSPECTORS_CONFIG || {});
+            
+            inspectors.forEach(inspector => {
+                const accordion = document.createElement('div');
+                accordion.className = 'accordion';
+                
+                const style = getInspectorStyle(inspector);
+                
+                accordion.innerHTML = `
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        ${style.icon} ${inspector}
+                        <span>▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        ${createStatusSection(inspector, style)}
+                        ${createColorSection(inspector, style)}
+                        ${createIconSection(inspector, style)}
+                        <button class="apply-changes-btn" onclick="applyInspectorChanges('${inspector}')">
+                            💾 Применить изменения
+                        </button>
+                    </div>
+                `;
+                
+                managementContent.appendChild(accordion);
+            });
+        }
+
+        function createStatusSection(inspector, style) {
+            return `
+                <div class="management-section">
+                    <div class="management-section-title">📊 Статус инспектора</div>
+                    <select class="status-select" id="status_${inspector}" onchange="updateInspectorConfig('${inspector}', 'status', this.value)">
+                        <option value="active" ${style.status === 'active' ? 'selected' : ''}>🟢 Активен</option>
+                        <option value="vacation" ${style.status === 'vacation' ? 'selected' : ''}>🏖️ В отпуске</option>
+                        <option value="sick" ${style.status === 'sick' ? 'selected' : ''}>🤒 На больничном</option>
+                    </select>
+                </div>
+            `;
+        }
+
+        function createColorSection(inspector, style) {
+            let colorOptions = '';
+            availableColors.forEach(color => {
+                const isSelected = style.color === color;
+                colorOptions += `
+                    <div class="color-option ${isSelected ? 'selected' : ''}" 
+                         style="background-color: ${color}"
+                         onclick="selectColor('${inspector}', '${color}')"
+                         title="${color}">
+                    </div>
+                `;
+            });
+            
+            return `
+                <div class="management-section">
+                    <div class="management-section-title">🎨 Цвет инспектора</div>
+                    <div class="management-controls">
+                        <span class="color-preview" style="background-color: ${style.color}"></span>
+                        <span>${style.color}</span>
+                    </div>
+                    <div class="color-palette">
+                        ${colorOptions}
+                    </div>
+                </div>
+            `;
+        }
+
+        function createIconSection(inspector, style) {
+            let iconOptions = '<option value="">-- Выберите иконку --</option>';
+            Object.keys(availableIcons).forEach(icon => {
+                iconOptions += `<option value="${icon}" ${style.icon === icon ? 'selected' : ''}>${icon} ${availableIcons[icon]}</option>`;
+            });
+            
+            return `
+                <div class="management-section">
+                    <div class="management-section-title">🖼️ Иконка инспектора</div>
+                    <select class="icon-select" id="icon_${inspector}" onchange="updateInspectorConfig('${inspector}', 'icon', this.value)">
+                        ${iconOptions}
+                    </select>
+                </div>
+            `;
+        }
+
+        function selectColor(inspector, color) {
+            updateInspectorConfig(inspector, 'color', color);
+            
+            const accordions = document.querySelectorAll('.accordion');
+            accordions.forEach(accordion => {
+                const header = accordion.querySelector('.accordion-header');
+                if (header && header.textContent.includes(inspector)) {
+                    const colorOptions = accordion.querySelectorAll('.color-option');
+                    colorOptions.forEach(option => {
+                        option.classList.remove('selected');
+                        if (option.style.backgroundColor === color) {
+                            option.classList.add('selected');
+                        }
+                    });
+                    
+                    const colorPreview = accordion.querySelector('.color-preview');
+                    if (colorPreview) {
+                        colorPreview.style.backgroundColor = color;
+                    }
+                }
+            });
+        }
+
+        function updateInspectorConfig(inspector, field, value) {
+            console.log(`🔄 Обновление ${field} для ${inspector}:`, value);
+            
+            if (window.INSPECTORS_CONFIG[inspector]) {
+                window.INSPECTORS_CONFIG[inspector][field] = value;
+            }
+        }
+
+        function applyInspectorChanges(inspector) {
+            const style = getInspectorStyle(inspector);
+            const config = {
+                color: style.color,
+                icon: style.icon,
+                status: style.status
+            };
+            
+            console.log(`💾 Применение изменений для ${inspector}:`, config);
+            
+            // 🔥 ЕСЛИ СТАТУС ИЗМЕНИЛСЯ НА НЕАКТИВНЫЙ - ПЕРЕДАЕМ ОБЪЕКТЫ ADMIN
+            const statusSelect = document.getElementById(`status_${inspector}`);
+            if (statusSelect && statusSelect.value !== 'active') {
+                if (confirm(`Перевести инспектора ${inspector} в статус "${getStatusText(statusSelect.value)}"? Все его объекты будут переданы Императору.`)) {
+                    saveInspectorConfig(inspector, config, true);
+                }
+            } else {
+                saveInspectorConfig(inspector, config, true);
+            }
+        }
+
+        function saveInspectorConfig(inspector, config, applyChanges = false) {
+            console.log(`💾 Сохранение конфигурации для ${inspector}:`, config);
+            
+            const callbackName = 'saveConfigCallback_' + Date.now();
+            
+            const cleanupCallback = function() {
+                setTimeout(() => {
+                    if (window[callbackName]) {
+                        delete window[callbackName];
+                        console.log('✅ Callback очищен');
+                    }
+                }, 10000);
+            };
+            
+            window[callbackName] = function(result) {
+                console.log('🟡 Ответ от сервера:', result);
+                cleanupCallback();
+                
+                if (result.success) {
+                    console.log(`✅ Конфигурация сохранена для ${inspector}`);
+                    
+                    if (applyChanges) {
+                        // 🔥 НЕМЕДЛЕННОЕ ПРИМЕНЕНИЕ ИЗМЕНЕНИЙ К ВСЕМУ
+                        updateInspectorInFilters(inspector, config);
+                        
+                        // 🔥 АВТОМАТИЧЕСКИЙ СБРОС И ПРИМЕНЕНИЕ ФИЛЬТРОВ ДЛЯ ОБНОВЛЕНИЯ ЦВЕТОВ
+                        deselectAllLists();
+                        setTimeout(() => {
+                            selectAllLists();
+                            updateMap();
+                        }, 100);
+                        
+                        // 🔥 ОБНОВЛЯЕМ ДОМАШНИЕ ТОЧКИ
+                        if (showInspectorsHomes) {
+                            toggleInspectorsHomes();
+                            setTimeout(() => toggleInspectorsHomes(), 200);
+                        }
+                    }
+                    
+                    if (result.transferredObjects > 0) {
+                        showNotification(`✅ Конфигурация сохранена. Перенесено объектов: ${result.transferredObjects}`, 'success');
+                        // 🔥 ПРИНУДИТЕЛЬНОЕ ОБНОВЛЕНИЕ ПРИ ПЕРЕДАЧЕ ОБЪЕКТОВ
+                        setTimeout(() => loadData(), 1000);
+                    } else {
+                        showNotification(`✅ Настройки для ${inspector} применены`, 'success');
+                    }
+                    
+                    // 🔥 ЗАКРЫВАЕМ МЕНЮ ПОСЛЕ ПРИМЕНЕНИЯ
+                    setTimeout(() => {
+                        closeInspectorManagement();
+                    }, 500);
+                    
+                } else {
+                    showNotification('❌ Ошибка сохранения: ' + result.message, 'error');
+                }
+            };
+            
+            const url = `${SCRIPT_URL}?action=saveInspectorConfig&inspector=${encodeURIComponent(inspector)}&config=${encodeURIComponent(JSON.stringify(config))}&callback=${callbackName}`;
+            const script = document.createElement('script');
+            script.src = url;
+            
+            script.onerror = function() {
+                console.error('❌ Ошибка загрузки скрипта');
+                showNotification('❌ Ошибка соединения с сервером', 'error');
+                cleanupCallback();
+            };
+            
+            document.head.appendChild(script);
+            cleanupCallback();
+        }
+
+        function updateInspectorInFilters(inspector, config) {
+            const inspectorCheckbox = document.getElementById(`insp_${inspector}`);
+            if (inspectorCheckbox) {
+                const parent = inspectorCheckbox.parentNode;
+                if (config.color) {
+                    const colorDot = parent.querySelector('.color-dot');
+                    if (colorDot) {
+                        colorDot.style.backgroundColor = config.color;
+                    }
+                }
+                if (config.icon) {
+                    const iconSpan = parent.querySelector('.inspector-icon');
+                    if (iconSpan) {
+                        iconSpan.textContent = config.icon;
+                    }
+                }
+            }
+        }
+
+        function filterManagementInspectors() {
+            const searchText = document.getElementById('searchManagement').value.toLowerCase();
+            const accordions = document.querySelectorAll('#inspectorManagementContent .accordion');
+            
+            accordions.forEach(accordion => {
+                const header = accordion.querySelector('.accordion-header');
+                const inspectorName = header.textContent.toLowerCase();
+                
+                if (inspectorName.includes(searchText)) {
+                    accordion.style.display = 'block';
+                } else {
+                    accordion.style.display = 'none';
+                }
+            });
+        }
+
+        // 🔥 ДОСТУП К ФИЛЬТРАМ
+        function updateFilterAccessContent() {
+            const accessContent = document.getElementById('filterAccessContent');
+            accessContent.innerHTML = '';
+            
+            const inspectors = Object.keys(window.INSPECTORS_CONFIG || {}).filter(inspector => 
+                inspector !== 'Admin' && inspector !== 'Юсупов Артур Русланович'
+            );
+            
+            inspectors.forEach(inspector => {
+                const accordion = document.createElement('div');
+                accordion.className = 'accordion';
+                
+                const currentAccess = filterAccessSettings[inspector] || [];
+                const isAllAccess = currentAccess === true;
+                
+                let checkboxesHTML = '';
+                const otherInspectors = inspectors.filter(i => i !== inspector);
+                
+                otherInspectors.forEach(otherInspector => {
+                    const isChecked = isAllAccess || (Array.isArray(currentAccess) && currentAccess.includes(otherInspector));
+                    checkboxesHTML += `
+                        <div class="filter-access-item">
+                            <input type="checkbox" id="access_${inspector}_${otherInspector}" 
+                                   ${isChecked ? 'checked' : ''}>
+                            <label for="access_${inspector}_${otherInspector}">${otherInspector}</label>
+                        </div>
+                    `;
+                });
+                
+                const allChecked = otherInspectors.every(otherInspector => {
+                    const isChecked = isAllAccess || (Array.isArray(currentAccess) && currentAccess.includes(otherInspector));
+                    return isChecked;
+                });
+                
+                accordion.innerHTML = `
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        👤 ${inspector}
+                        <span>▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <button class="select-all-btn" onclick="toggleAllForInspector('${inspector}')">
+                            ${allChecked ? '❌ Сбросить всех' : '✅ Выбрать всех'} инспекторов
+                        </button>
+                        <input type="text" class="search-inspector" placeholder="Поиск по ФИО..." onkeyup="filterInspectors(this)">
+                        <div class="filter-access-section">
+                            <div class="filter-access-section-title">${inspector} может видеть:</div>
+                            ${checkboxesHTML}
+                        </div>
+                    </div>
+                `;
+                
+                accessContent.appendChild(accordion);
+            });
+            
+            const accessAll = document.getElementById('accessAll');
+            const allHaveFullAccess = inspectors.every(inspector => {
+                const currentAccess = filterAccessSettings[inspector] || [];
+                return currentAccess === true;
+            });
+            accessAll.checked = allHaveFullAccess;
+        }
+
+        function toggleAllForInspector(inspector) {
+            const accordions = document.querySelectorAll('.accordion');
+            accordions.forEach(accordion => {
+                const header = accordion.querySelector('.accordion-header');
+                if (header && header.textContent.includes(inspector)) {
+                    const content = header.nextElementSibling;
+                    const checkboxes = content.querySelectorAll('input[type="checkbox"]');
+                    const allChecked = Array.from(checkboxes).every(checkbox => checkbox.checked);
+                    
+                    checkboxes.forEach(checkbox => {
+                        checkbox.checked = !allChecked;
+                    });
+                    
+                    const button = content.querySelector('.select-all-btn');
+                    if (button) {
+                        button.textContent = allChecked ? '✅ Выбрать всех инспекторов' : '❌ Сбросить всех инспекторов';
+                    }
+                }
+            });
+        }
+
+        function toggleAccordion(header) {
+            const content = header.nextElementSibling;
+            const isActive = content.classList.contains('active');
+            
+            document.querySelectorAll('.accordion-content').forEach(acc => {
+                acc.classList.remove('active');
+            });
+            
+            if (!isActive) {
+                content.classList.add('active');
+            }
+        }
+
+        function filterInspectors(searchInput) {
+            const searchText = searchInput.value.toLowerCase();
+            const accordionContent = searchInput.closest('.accordion-content');
+            const items = accordionContent.querySelectorAll('.filter-access-item');
+            
+            items.forEach(item => {
+                const label = item.querySelector('label');
+                const inspectorName = label.textContent.toLowerCase();
+                if (inspectorName.includes(searchText)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        function filterAccessInspectors() {
+            const searchText = document.getElementById('searchAccess').value.toLowerCase();
+            const accordions = document.querySelectorAll('#filterAccessContent .accordion');
+            
+            accordions.forEach(accordion => {
+                const header = accordion.querySelector('.accordion-header');
+                const inspectorName = header.textContent.toLowerCase();
+                
+                if (inspectorName.includes(searchText)) {
+                    accordion.style.display = 'block';
+                } else {
+                    accordion.style.display = 'none';
+                }
+            });
+        }
+
+        function toggleAllFilterAccess() {
+            const accessAll = document.getElementById('accessAll').checked;
+            const checkboxes = document.querySelectorAll('#filterAccessContent input[type="checkbox"]');
+            
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = accessAll;
+            });
+        }
+
+        function saveFilterAccess() {
+            const inspectors = Object.keys(window.INSPECTORS_CONFIG || {}).filter(inspector => 
+                inspector !== 'Admin' && inspector !== 'Юсупов Артур Русланович'
+            );
+            const newSettings = {};
+            
+            const accessAll = document.getElementById('accessAll').checked;
+            
+            if (accessAll) {
+                inspectors.forEach(inspector => {
+                    newSettings[inspector] = true;
+                });
+            } else {
+                inspectors.forEach(inspector => {
+                    const visibleInspectors = [];
+                    inspectors.forEach(otherInspector => {
+                        if (otherInspector !== inspector) {
+                            const checkbox = document.getElementById(`access_${inspector}_${otherInspector}`);
+                            if (checkbox && checkbox.checked) {
+                                visibleInspectors.push(otherInspector);
+                            }
+                        }
+                    });
+                    newSettings[inspector] = visibleInspectors;
+                });
+            }
+            
+            showNotification('🔄 Сохраняем настройки доступа...', 'success');
+            
+            const callbackName = 'saveAccessCallback_' + Date.now();
+            
+            const cleanupCallback = function() {
+                setTimeout(() => {
+                    if (window[callbackName]) {
+                        delete window[callbackName];
+                    }
+                }, 10000);
+            };
+            
+            window[callbackName] = function(result) {
+                cleanupCallback();
+                if (result.success) {
+                    showNotification('✅ Настройки доступа сохранены', 'success');
+                    filterAccessSettings = newSettings;
+                    closeFilterAccessMenu();
+                    initInterface();
+                } else {
+                    showNotification('❌ Ошибка сохранения: ' + result.message, 'error');
+                }
+            };
+            
+            const url = `${SCRIPT_URL}?action=saveFilterAccessSettings&settings=${encodeURIComponent(JSON.stringify(newSettings))}&callback=${callbackName}`;
+            const script = document.createElement('script');
+            script.src = url;
+            
+            script.onerror = function() {
+                cleanupCallback();
+                showNotification('❌ Ошибка соединения с сервером', 'error');
+            };
+            
+            document.head.appendChild(script);
+            cleanupCallback();
+        }
+
+        // 🔥 ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+function selectAllInspectors() {
+            const inspectorCheckboxes = document.querySelectorAll('#inspectorsList input[type="checkbox"]');
+            inspectorCheckboxes.forEach(checkbox => checkbox.checked = true);
+            updateFilters();
+            saveFilterState();
+        }
+
+        function deselectAllInspectors() {
+            const inspectorCheckboxes = document.querySelectorAll('#inspectorsList input[type="checkbox"]');
+            inspectorCheckboxes.forEach(checkbox => checkbox.checked = false);
+            updateFilters();
+            saveFilterState();
+        }
+    
+
+        function deselectAllInspectors() {
+            const inspectorCheckboxes = document.querySelectorAll('#inspectorsList input[type="checkbox"]');
+            inspectorCheckboxes.forEach(checkbox => checkbox.checked = false);
+            updateFilters();
+        }
+
+        function filterInspectorsList() {
+            const searchText = document.getElementById('searchInspectors').value.toLowerCase();
+            const inspectorItems = document.querySelectorAll('#inspectorsList .checkbox-item');
+            
+            inspectorItems.forEach(item => {
+                const label = item.querySelector('label');
+                const inspectorName = label.textContent.toLowerCase();
+                if (inspectorName.includes(searchText)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+       function selectAllLists() {
+            const listCheckboxes = document.querySelectorAll('#listsList input[type="checkbox"]');
+            listCheckboxes.forEach(checkbox => checkbox.checked = true);
+            updateFilters();
+            saveFilterState();
+        }
+
+        function deselectAllLists() {
+            const listCheckboxes = document.querySelectorAll('#listsList input[type="checkbox"]');
+            listCheckboxes.forEach(checkbox => checkbox.checked = false);
+            updateFilters();
+            saveFilterState();
+        }
+
+        function onInspectorChange() {
+            updateFilters();
+            saveFilterState();
+            updateListCounters();
+        }
+
+        function onListChange() {
+            updateFilters();
+            saveFilterState();
+        }
+
+        function updateFilters() {
+            updateMap();
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
+            
+            document.querySelector(`.tab-button[onclick="switchTab('${tabName}')"]`).classList.add('active');
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+            
+            if (tabName === 'objects') {
+                updateObjectsList();
+            }
+        }
+
+        function updateObjectsList() {
+            const objectsListContent = document.getElementById('objectsListContent');
+            const searchText = document.getElementById('searchListInput').value.toLowerCase();
+            const filteredObjects = getFilteredObjects().filter(obj => {
+                if (!searchText) return true;
+                
+                return obj.id.toString().toLowerCase().includes(searchText) ||
+                       obj.address.toLowerCase().includes(searchText);
+            });
+            
+            if (filteredObjects.length === 0) {
+                objectsListContent.innerHTML = '<div class="loading">Нет объектов для отображения</div>';
+                return;
+            }
+            
+            objectsListContent.innerHTML = '';
+            
+            filteredObjects.forEach(obj => {
+                const style = getInspectorStyle(obj.inspector);
+                
+                const isNew = !obj.entryTime && !obj.exitTime;
+                const isActive = obj.entryTime && !obj.exitTime;
+                const isCompleted = !!obj.exitTime;
+                
+                let statusClass = 'status-new';
+                let statusText = '🆕';
+                if (isCompleted) {
+                    statusClass = 'status-completed';
+                    statusText = '✅';
+                } else if (isActive) {
+                    statusClass = 'status-active';
+                    statusText = '🔵';
+                }
+                
+                const objectItem = document.createElement('div');
+                objectItem.className = 'object-item';
+                objectItem.onclick = () => {
+                    map.setCenter([parseFloat(obj.latitude), parseFloat(obj.longitude)], 17);
+                    showObjectBalloon(obj.id);
+                };
+                
+                objectItem.innerHTML = `
+                    <div style="flex: 1;">
+                        <div class="object-id">${obj.id}</div>
+                        <div class="object-address">${obj.address}</div>
+                        <div class="object-inspector">${obj.inspector || 'Не назначен'}</div>
+                    </div>
+                    <span class="object-status ${statusClass}">
+                        ${statusText}
+                    </span>
+                `;
+                objectsListContent.appendChild(objectItem);
+            });
+        }
+
+        function updateStats(filteredObjects) {
+            const totalObjects = objectsData.length;
+            const shownObjects = filteredObjects.length;
+            
+            const totalCompletedObjects = objectsData.filter(obj => obj.exitTime && obj.exitTime !== '').length;
+            const totalActiveObjects = objectsData.filter(obj => obj.entryTime && !obj.exitTime).length;
+            
+            document.getElementById('objectsCounter').textContent = `Показано: ${shownObjects} из ${totalObjects} объектов`;
+            document.getElementById('completedCounter').textContent = `Выполнено: ${totalCompletedObjects} объектов`;
+            document.getElementById('activeCounter').textContent = `Активных: ${totalActiveObjects} объектов`;
+        }
+
+        function showLoading(message) {
+            document.getElementById('inspectorsList').innerHTML = `<div class="loading">${message}</div>`;
+            document.getElementById('listsList').innerHTML = `<div class="loading">${message}</div>`;
+        }
+
+        function showError(message) {
+            document.getElementById('inspectorsList').innerHTML = `<div class="error">${message}</div>`;
+            document.getElementById('listsList').innerHTML = `<div class="error">${message}</div>`;
+        }
+
+        function showNotification(message, type = 'success') {
+            const existingNotifications = document.querySelectorAll('.notification');
+            existingNotifications.forEach(note => note.remove());
+            
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        // 🔥 ОБРАБОТЧИКИ СОБЫТИЙ ДЛЯ ОБНОВЛЕНИЯ СЕССИИ
+        document.addEventListener('click', function() {
+            if (currentUser) {
+                saveSession();
+            }
+        });
+
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden && currentUser) {
+                saveSession();
+            }
+        });
+
+        // 🔥 ЗАКРЫТИЕ МЕНЮ ПО КЛИКУ НА КАРТУ
+        document.getElementById('map').addEventListener('click', function(e) {
+            if (activeMenu && e.target.closest('.filter-access-menu, .inspector-management-menu') === null) {
+                closeAllMenus();
+            }
+        });
+    </script>
+</body>
+</html>
